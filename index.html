@@ -701,6 +701,87 @@
     .intro-pop{opacity:1;transform:none;transition:opacity .4s ease, transform .4s ease}
     .intro-pop.show{opacity:1;transform:none;transition:opacity .4s ease, transform .4s ease}
 
+    /* Welcome — garden backdrop, readable panel, soft fade into page bg */
+    .welcome-banner{
+      position:relative;
+      isolation:isolate;
+      overflow:hidden;
+      margin-bottom:0;
+      padding:44px 0 72px;
+    }
+    .welcome-banner__bg{
+      position:absolute;
+      inset:-28px;
+      z-index:0;
+      background:url('Garden.jpeg') center / cover no-repeat;
+      filter:blur(18px);
+      transform:scale(1.05);
+      pointer-events:none;
+    }
+    .welcome-banner__veil{
+      position:absolute;
+      inset:0;
+      z-index:1;
+      pointer-events:none;
+      background:linear-gradient(
+        180deg,
+        rgba(11,12,16,.32) 0%,
+        rgba(11,12,16,.14) 38%,
+        rgba(11,12,16,.22) 62%,
+        rgba(11,12,16,.55) 100%
+      );
+    }
+    /* Bottom edge: blend banner into body background */
+    .welcome-banner::after{
+      content:'';
+      position:absolute;
+      left:0;
+      right:0;
+      bottom:0;
+      height:min(42vw, 200px);
+      z-index:1;
+      pointer-events:none;
+      background:linear-gradient(
+        to bottom,
+        transparent 0%,
+        rgba(11,12,16,.55) 35%,
+        var(--bg) 100%
+      );
+    }
+    .welcome-banner .container{position:relative;z-index:2}
+    .welcome-card{
+      max-width:720px;
+      margin-inline:auto;
+      text-align:center;
+      padding:36px 28px 40px;
+      border-radius:22px;
+      background:rgba(14,16,20,.86);
+      border:1px solid rgba(255,255,255,.07);
+      box-shadow:0 18px 44px rgba(0,0,0,.35);
+    }
+    .welcome-card h1{
+      font-size:clamp(1.65rem,4vw,2.35rem);
+      margin:0 0 14px;
+      line-height:1.12;
+      color:var(--text);
+    }
+    .welcome-card .welcome-lead{
+      font-size:clamp(1.02rem,2.2vw,1.15rem);
+      color:var(--muted);
+      margin:0 0 18px;
+      line-height:1.55;
+    }
+    .welcome-card .welcome-cta-line{
+      font-size:clamp(1rem,2vw,1.08em);
+      color:var(--brand-2);
+      margin:0 0 8px;
+    }
+    .welcome-card .welcome-hint{
+      font-size:clamp(.98rem,1.8vw,1.06em);
+      color:rgba(200,208,225,.9);
+      margin:0;
+    }
+
     /* Testimonials and tiles reveal */
     .reveal{opacity:0;transform:translateY(10px);transition:opacity .4s ease, transform .4s ease}
     .reveal.show{opacity:1;transform:none}
@@ -739,20 +820,18 @@
 
   <main>
     <!-- Creative Introduction Section -->
-    <section class="section container" style="margin-bottom:32px;">
-      <div style="max-width:700px;margin:auto;text-align:center;" class="intro-pop" id="intro">
-        <h1 style="font-size:2.2em;margin-bottom:14px;">
-          Welcome to Rakecrew!
-        </h1>
-        <p style="font-size:1.18em;color:var(--muted);margin-bottom:18px;">
-          We provide a full range of home and garden services — from sparkling cleaning, lush gardening, to expert handyman solutions. Our friendly team is here to make your life easier, one job at a time.
-        </p>
-        <p style="font-size:1.08em;color:var(--brand-2);margin-bottom:8px;">
-           Ready to get started?
-        </p>
-        <p>
-           <span style="font-size:1.08em;">Scroll down to choose your service and get a quote.</span>
-        </p>
+    <section class="welcome-banner" aria-label="Welcome">
+      <div class="welcome-banner__bg" aria-hidden="true"></div>
+      <div class="welcome-banner__veil" aria-hidden="true"></div>
+      <div class="container">
+        <div class="welcome-card intro-pop" id="intro">
+          <h1>Welcome to Rakecrew!</h1>
+          <p class="welcome-lead">
+            We provide a full range of home and garden services — from sparkling cleaning, lush gardening, to expert handyman solutions. Our friendly team is here to make your life easier, one job at a time.
+          </p>
+          <p class="welcome-cta-line">Ready to get started?</p>
+          <p class="welcome-hint">Scroll down to choose your service and get a quote.</p>
+        </div>
       </div>
     </section>
 
@@ -813,50 +892,7 @@
         </div>
       </section>
 
-    <!-- How it works -->
-    <section class="section container" id="how">
-      <h2>How it works</h2>
-      <div style="display:flex;flex-direction:column;gap:32px;align-items:center;max-width:700px;margin:auto;">
-        <div style="background:var(--panel);border-radius:18px;padding:24px 28px;box-shadow:0 4px 24px rgba(88,214,141,0.08);display:flex;align-items:center;gap:18px;">
-          <div style="font-size:2.2em;line-height:1;flex-shrink:0;color:var(--brand);font-weight:700;">1</div>
-          <div>
-            <h3 style="margin:0 0 6px;">Pick your service</h3>
-            <p style="margin:0;color:var(--muted);font-size:1.08em;">
-              Select what you need: Gardening, Handyman, or Cleaning. We'll tailor everything to your choice.
-            </p>
-          </div>
-        </div>
-        <div style="background:var(--panel);border-radius:18px;padding:24px 28px;box-shadow:0 4px 24px rgba(78,160,245,0.08);display:flex;align-items:center;gap:18px;">
-          <div style="font-size:2.2em;line-height:1;flex-shrink:0;color:var(--brand-2);font-weight:700;">2</div>
-          <div>
-            <h3 style="margin:0 0 6px;">Upload photographs (optional, but helpful)</h3>
-            <p style="margin:0;color:var(--muted);font-size:1.08em;">
-              Snap a photo of your garden, upload blueprints for handyman work, or show us cleaning areas. The more detail, the faster and more accurate your quote!
-            </p>
-          </div>
-        </div>
-        <div style="background:var(--panel);border-radius:18px;padding:24px 28px;box-shadow:0 4px 24px rgba(139,69,19,0.08);display:flex;align-items:center;gap:18px;">
-          <div style="font-size:2.2em;line-height:1;flex-shrink:0;color:#b97a57;font-weight:700;">3</div>
-          <div>
-            <h3 style="margin:0 0 6px;">Enter your postcode</h3>
-            <p style="margin:0;color:var(--muted);font-size:1.08em;">
-              Pop in your UK postcode so we can match you with the best local quotation for your needs.
-            </p>
-          </div>
-        </div>
-        <div style="background:var(--panel);border-radius:18px;padding:24px 28px;box-shadow:0 4px 24px rgba(88,214,141,0.08);display:flex;align-items:center;gap:18px;">
-          <div style="font-size:2.2em;line-height:1;flex-shrink:0;color:var(--brand);font-weight:700;">4</div>
-          <div>
-            <h3 style="margin:0 0 6px;">Submit your order</h3>
-            <p style="margin:0;color:var(--muted);font-size:1.08em;">
-              Send your request and our friendly team will get back to you shortly with your tailored quote.
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Hero / Postcode + Map Panel (moved below How it works) -->
+    <!-- Hero / Postcode + Map Panel -->
     <section class="hero container" id="check">
       <div>
         <h2 style="font-size:1.6em;margin-bottom:10px;">Please choose the service you require</h2>
@@ -983,7 +1019,7 @@
       <!-- Step 2: User Details Form (hidden initially) -->
       <div class="card pad fade hidden" id="detailsCard" style="margin-top:16px">
         <div class="stepper"><span class="badge" id="stepBadge2">2</span> <span>Step 2 of 2</span></div>
-        <form id="detailsForm" action="https://formsubmit.co/8133f642d5a0e494ca4af955fdf8ca99" method="POST" enctype="multipart/form-data" target="fsFrame" novalidate>
+        <form id="detailsForm" action="https://formsubmit.co/sales@rakecrew.com" method="POST" enctype="multipart/form-data" target="fsFrame" novalidate>
           <!-- Hidden fields for additional form data -->
           <input type="hidden" name="service" id="hiddenService" />
           <input type="hidden" name="description" id="hiddenDescription" />
@@ -992,7 +1028,6 @@
           <input type="hidden" name="longitude" id="hiddenLongitude" />
           <input type="hidden" name="address" id="hiddenAddress" />
           <input type="hidden" name="_subject" value="New Service Request from Rakecrew Website" />
-          <input type="hidden" name="_to" value="admin@rakecrew.com" />
           <input type="hidden" name="_captcha" value="false" />
           <input type="hidden" name="_template" value="box" />
           
