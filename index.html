@@ -172,81 +172,15 @@
     width: 100%;
   }
 
-  .garden-side {
-    flex: 1;
-    position: relative;
-    overflow: hidden;
-    display: flex; align-items: flex-end;
+  .hero-compare-slider { padding: 0; }
+  .hero-slider-iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
   }
-
-  .garden-ugly {
-    background:
-      linear-gradient(180deg, rgba(10,20,10,0.3) 0%, rgba(10,20,10,0.6) 100%),
-      linear-gradient(135deg, #2c4a1e 0%, #1a3010 30%, #3d5c2a 50%, #1e2e12 70%, #2a3d18 100%);
-  }
-
-  .garden-clean {
-    background:
-      linear-gradient(180deg, rgba(10,30,10,0.2) 0%, rgba(10,30,10,0.5) 100%),
-      linear-gradient(135deg, #2d6e2d 0%, #1a5c1a 20%, #4fa84f 45%, #2d8c2d 65%, #3d7a3d 100%);
-  }
-
-  /* Overgrown weeds illustration */
-  .ugly-elements {
-    position: absolute; inset: 0;
-    overflow: hidden;
-  }
-  .ugly-elements svg {
-    position: absolute; bottom: 0; left: 0; width: 100%; height: 85%;
-  }
-
-  /* Clean garden illustration */
-  .clean-elements {
-    position: absolute; inset: 0;
-    overflow: hidden;
-  }
-  .clean-elements svg {
-    position: absolute; bottom: 0; left: 0; width: 100%; height: 85%;
-  }
-
-  .divider-line {
-    position: absolute; left: 50%; top: 0; bottom: 0;
-    width: 4px; background: white; z-index: 10;
-    transform: translateX(-50%);
-  }
-  .divider-badge {
-    position: absolute; left: 50%; top: 50%;
-    transform: translate(-50%, -50%);
-    background: white; color: var(--dark);
-    width: 56px; height: 56px; border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 11px; font-weight: 700; text-align: center;
-    line-height: 1.2; letter-spacing: 0.03em;
-    z-index: 11; box-shadow: 0 4px 20px rgba(0,0,0,0.3);
-  }
-
-  .side-label {
-    position: absolute; top: 120px; padding: 0 2rem;
-    z-index: 5;
-  }
-  .side-label.left { left: 0; }
-  .side-label.right { right: 0; text-align: right; }
-
-  .label-tag {
-    display: inline-block;
-    padding: 6px 14px; border-radius: 20px;
-    font-size: 12px; font-weight: 500; letter-spacing: 0.05em;
-    text-transform: uppercase; margin-bottom: 10px;
-  }
-  .label-ugly { background: rgba(150,50,50,0.8); color: #ffd0d0; }
-  .label-clean { background: rgba(45,110,45,0.85); color: #d0ffd0; }
-  .label-headline {
-    font-family: 'Playfair Display', serif;
-    font-size: clamp(22px, 3.5vw, 42px);
-    color: white; line-height: 1.2; font-weight: 700;
-    text-shadow: 0 2px 20px rgba(0,0,0,0.5);
-  }
-  .label-sub { font-size: 14px; color: rgba(255,255,255,0.7); margin-top: 6px; }
 
   /* Hero bottom CTA overlay */
   .hero-cta-bar {
@@ -577,11 +511,6 @@
     .testi-grid { grid-template-columns: 1fr; }
     .referral-card { flex-direction: column; gap: 1.5rem; padding: 2rem; }
     .footer-grid { grid-template-columns: 1fr 1fr; gap: 2rem; }
-    .hero-compare { flex-direction: column; }
-    .divider-line { left: 0; right: 0; top: 50%; bottom: auto; width: 100%; height: 4px; }
-    .divider-badge { left: 50%; top: 50%; }
-    .side-label { top: auto; bottom: 40px; }
-    .side-label.right { right: 0; text-align: right; }
   }
 
   /* ─── SCROLL ANIMATIONS ─── */
@@ -773,112 +702,9 @@
     <div class="hero-scene"></div>
     <div class="hero-bg"></div>
 
-    <!-- Garden comparison -->
-    <div class="hero-compare">
-      <!-- LEFT — ugly garden -->
-      <div class="garden-side garden-ugly">
-        <div class="ugly-elements">
-          <svg viewBox="0 0 400 320" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-            <!-- Ground -->
-            <rect x="0" y="250" width="400" height="70" fill="#2a2010" opacity="0.8"/>
-            <!-- Patchy dead grass -->
-            <rect x="0" y="240" width="400" height="15" fill="#3d3010" opacity="0.7"/>
-            <!-- Overgrown weeds everywhere -->
-            <g opacity="0.85">
-              <!-- Tall weeds left cluster -->
-              <line x1="30" y1="250" x2="20" y2="160" stroke="#4a5e20" stroke-width="3" stroke-linecap="round"/>
-              <ellipse cx="20" cy="155" rx="14" ry="10" fill="#3a4e15" opacity="0.9"/>
-              <line x1="55" y1="250" x2="65" y2="140" stroke="#5a6e25" stroke-width="2.5" stroke-linecap="round"/>
-              <ellipse cx="65" cy="135" rx="12" ry="9" fill="#4a5e18" opacity="0.9"/>
-              <line x1="40" y1="250" x2="48" y2="170" stroke="#3e5218" stroke-width="2" stroke-linecap="round"/>
-              <!-- Drooping dead flowers -->
-              <line x1="80" y1="250" x2="78" y2="180" stroke="#6e5a20" stroke-width="2.5" stroke-linecap="round"/>
-              <circle cx="78" cy="175" r="7" fill="#8a6e25" opacity="0.8"/>
-              <!-- Thorny bush mid -->
-              <ellipse cx="140" cy="220" rx="55" ry="40" fill="#2e3d15" opacity="0.7"/>
-              <ellipse cx="130" cy="210" rx="40" ry="30" fill="#3a4a1a" opacity="0.8"/>
-              <!-- More weeds -->
-              <line x1="200" y1="250" x2="195" y2="155" stroke="#4a5a1a" stroke-width="2.5" stroke-linecap="round"/>
-              <ellipse cx="195" cy="150" rx="15" ry="11" fill="#3c4e18" opacity="0.9"/>
-              <line x1="220" y1="250" x2="230" y2="175" stroke="#526020" stroke-width="2" stroke-linecap="round"/>
-              <ellipse cx="230" cy="170" rx="12" ry="9" fill="#485a18"/>
-              <!-- Dead overgrown right -->
-              <ellipse cx="300" cy="215" rx="65" ry="45" fill="#283515" opacity="0.75"/>
-              <line x1="340" y1="250" x2="355" y2="150" stroke="#4e5e1e" stroke-width="3" stroke-linecap="round"/>
-              <ellipse cx="355" cy="145" rx="16" ry="11" fill="#3e4e18"/>
-              <line x1="380" y1="250" x2="375" y2="170" stroke="#506020" stroke-width="2.5" stroke-linecap="round"/>
-            </g>
-            <!-- Scattered brown leaves -->
-            <ellipse cx="100" cy="248" rx="8" ry="4" fill="#6e4e1a" opacity="0.6" transform="rotate(-20 100 248)"/>
-            <ellipse cx="170" cy="252" rx="6" ry="3" fill="#7a5520" opacity="0.5" transform="rotate(15 170 252)"/>
-            <ellipse cx="250" cy="246" rx="7" ry="3.5" fill="#6a4a18" opacity="0.55" transform="rotate(-10 250 246)"/>
-            <!-- Broken fence post -->
-            <rect x="360" y="190" width="8" height="65" fill="#7a5535" opacity="0.6" transform="rotate(8 364 255)"/>
-            <rect x="340" y="200" width="28" height="5" fill="#8a6040" opacity="0.5"/>
-          </svg>
-        </div>
-        <div class="side-label left">
-          <span class="label-tag label-ugly">Before Rakecrew</span>
-          <div class="label-headline">Neglected.<br>Overgrown.<br>Forgotten.</div>
-        </div>
-      </div>
-
-      <!-- DIVIDER -->
-      <div style="position:absolute; left:50%; top:0; bottom:0; width:4px; background:white; z-index:10; transform:translateX(-50%);"></div>
-      <div class="divider-badge" style="position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); background:white; color:var(--dark); width:60px; height:60px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700; text-align:center; line-height:1.2; z-index:11; box-shadow:0 4px 20px rgba(0,0,0,0.3);">VS</div>
-
-      <!-- RIGHT — clean garden -->
-      <div class="garden-side garden-clean">
-        <div class="clean-elements">
-          <svg viewBox="0 0 400 320" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-            <!-- Sky glow -->
-            <ellipse cx="200" cy="100" rx="200" ry="150" fill="rgba(100,200,100,0.08)"/>
-            <!-- Manicured lawn base -->
-            <rect x="0" y="250" width="400" height="70" fill="#1a5c1a"/>
-            <rect x="0" y="240" width="400" height="14" fill="#2d7a2d"/>
-            <!-- Mown stripes -->
-            <rect x="0" y="240" width="400" height="7" fill="rgba(255,255,255,0.05)"/>
-            <rect x="0" y="254" width="400" height="7" fill="rgba(0,0,0,0.08)"/>
-            <!-- Shaped round hedges -->
-            <ellipse cx="70" cy="220" rx="52" ry="48" fill="#2d7a2d" opacity="0.9"/>
-            <ellipse cx="70" cy="215" rx="45" ry="42" fill="#3d8c3d"/>
-            <!-- Topiary detail highlights -->
-            <ellipse cx="58" cy="205" rx="18" ry="14" fill="#4fa84f" opacity="0.5"/>
-            <!-- Tall shaped tree left -->
-            <rect x="28" y="155" width="10" height="90" fill="#5c3a1a"/>
-            <ellipse cx="33" cy="150" rx="22" ry="32" fill="#1a5c1a"/>
-            <ellipse cx="33" cy="138" rx="16" ry="22" fill="#2d8c2d"/>
-            <ellipse cx="33" cy="130" rx="10" ry="14" fill="#3dab3d"/>
-            <!-- Flower border low -->
-            <ellipse cx="140" cy="245" rx="10" ry="6" fill="#f9a825" opacity="0.9"/>
-            <ellipse cx="160" cy="243" rx="8" ry="5" fill="#ef5350" opacity="0.85"/>
-            <ellipse cx="180" cy="246" rx="9" ry="5" fill="#f06292" opacity="0.9"/>
-            <ellipse cx="200" cy="244" rx="8" ry="5" fill="#fff176" opacity="0.85"/>
-            <ellipse cx="220" cy="246" rx="9" ry="5" fill="#ef5350" opacity="0.8"/>
-            <ellipse cx="240" cy="243" rx="8" ry="5" fill="#f9a825" opacity="0.85"/>
-            <!-- Flower stems -->
-            <line x1="140" y1="248" x2="140" y2="258" stroke="#2d6e2d" stroke-width="1.5"/>
-            <line x1="160" y1="247" x2="160" y2="258" stroke="#2d6e2d" stroke-width="1.5"/>
-            <line x1="180" y1="249" x2="180" y2="258" stroke="#2d6e2d" stroke-width="1.5"/>
-            <!-- Round shaped hedges right -->
-            <ellipse cx="310" cy="218" rx="58" ry="52" fill="#258025" opacity="0.9"/>
-            <ellipse cx="310" cy="212" rx="50" ry="45" fill="#3d9e3d"/>
-            <ellipse cx="298" cy="200" rx="20" ry="16" fill="#4fbc4f" opacity="0.5"/>
-            <!-- Tall shaped tree right -->
-            <rect x="368" y="160" width="10" height="85" fill="#5c3a1a"/>
-            <ellipse cx="373" cy="155" rx="20" ry="28" fill="#1a6e1a"/>
-            <ellipse cx="373" cy="144" rx="14" ry="20" fill="#2d8c2d"/>
-            <ellipse cx="373" cy="135" rx="9" ry="12" fill="#3dab3d"/>
-            <!-- Garden path -->
-            <ellipse cx="200" cy="260" rx="30" ry="7" fill="#c8b090" opacity="0.6"/>
-            <rect x="186" y="255" width="28" height="12" rx="3" fill="#d4bc9a" opacity="0.5"/>
-          </svg>
-        </div>
-        <div class="side-label right">
-          <span class="label-tag label-clean">After Rakecrew</span>
-          <div class="label-headline">Shaped.<br>Flourishing.<br>Yours.</div>
-        </div>
-      </div>
+    <!-- Interactive before/after (rakecrew_slider_v4) -->
+    <div class="hero-compare hero-compare-slider">
+      <iframe class="hero-slider-iframe" src="rakecrew_slider_v4.html?hero=1" title="Drag to compare before and after Rakecrew garden transformation" loading="eager"></iframe>
     </div>
 
     <!-- Hero CTA overlay -->
