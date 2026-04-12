@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rake Crew — Gardening, Cleaning & Handyman Services UK</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --dark: #0f2210;
+    --mid: #1a3d1a;
+    --green: #2d6e2d;
+    --bright: #4fa84f;
+    --lime: #8bc34a;
+    --pale: #e8f5e8;
+    --cream: #f7f4ee;
+    --white: #ffffff;
+    --text: #1a1a1a;
+    --muted: #5a6b5a;
+    --gold: #c8a84b;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  /* ─── POPUP ─── */
+  .popup-overlay {
+    position: fixed; inset: 0;
+    background: rgba(10,25,10,0.72);
+    z-index: 9999;
+    display: flex; align-items: center; justify-content: center;
+    padding: 1rem;
+    animation: fadeInOverlay 0.5s ease 1.8s both;
+  }
+  @keyframes fadeInOverlay { from { opacity:0 } to { opacity:1 } }
+
+  .popup {
+    background: var(--white);
+    border-radius: 18px;
+    max-width: 480px;
+    width: 100%;
+    overflow: hidden;
+    position: relative;
+    transform: translateY(30px);
+    animation: popupRise 0.5s cubic-bezier(.16,1,.3,1) 2s both;
+  }
+  @keyframes popupRise { from { transform:translateY(30px); opacity:0 } to { transform:translateY(0); opacity:1 } }
+
+  .popup-img {
+    width: 100%; height: 180px; object-fit: cover;
+    background: linear-gradient(135deg, #1a3d1a 0%, #4fa84f 100%);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 56px;
+    position: relative;
+    overflow: hidden;
+  }
+  .popup-img::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Ccircle cx='30' cy='30' r='4'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+  .popup-season-tag {
+    position: absolute; top: 16px; left: 16px;
+    background: var(--gold); color: #3a2800;
+    padding: 4px 12px; border-radius: 20px;
+    font-size: 11px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase;
+  }
+  .popup-body { padding: 1.75rem 1.75rem 1.5rem; }
+  .popup-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px; font-weight: 700; line-height: 1.3;
+    color: var(--dark); margin-bottom: 10px;
+  }
+  .popup-title span { color: var(--green); }
+  .popup-text { font-size: 14px; color: var(--muted); line-height: 1.65; margin-bottom: 1.25rem; }
+  .popup-btn {
+    display: block; width: 100%;
+    background: var(--dark); color: var(--white);
+    border: none; border-radius: 10px;
+    padding: 14px; font-size: 15px; font-weight: 500;
+    cursor: pointer; text-align: center;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+  .popup-btn:hover { background: var(--green); }
+  .popup-close {
+    position: absolute; top: 12px; right: 14px;
+    background: rgba(255,255,255,0.2); border: none;
+    color: white; width: 28px; height: 28px; border-radius: 50%;
+    font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: background 0.2s;
+  }
+  .popup-close:hover { background: rgba(255,255,255,0.35); }
+  .popup-skip { display: block; text-align: center; margin-top: 10px; font-size: 12px; color: #aaa; cursor: pointer; }
+  .popup-skip:hover { color: var(--muted); }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    padding: 1rem 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+    background: rgba(15,34,16,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(79,168,79,0.15);
+  }
+  .nav-logo { display: flex; align-items: center; gap: 10px; }
+  .nav-logo-icon {
+    width: 36px; height: 36px; background: var(--bright); border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .nav-logo-icon svg { width: 20px; height: 20px; }
+  .nav-brand { font-family: 'Playfair Display', serif; font-size: 18px; color: white; font-weight: 700; }
+  .nav-links { display: flex; align-items: center; gap: 1.5rem; }
+  .nav-links a { color: rgba(255,255,255,0.75); text-decoration: none; font-size: 14px; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--bright); }
+  .nav-cta {
+    background: var(--bright); color: var(--dark);
+    padding: 9px 20px; border-radius: 8px;
+    font-size: 14px; font-weight: 500; text-decoration: none;
+    transition: background 0.2s, transform 0.15s;
+    white-space: nowrap;
+  }
+  .nav-cta:hover { background: var(--lime); transform: translateY(-1px); }
+
+  /* ─── HERO ─── */
+  .hero {
+    min-height: 100vh;
+    background: var(--dark);
+    position: relative;
+    display: flex; flex-direction: column;
+    justify-content: flex-end;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 70% 60% at 20% 50%, rgba(45,110,45,0.45) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 80% at 80% 30%, rgba(15,34,16,0.8) 0%, transparent 70%),
+      linear-gradient(180deg, rgba(15,34,16,0.2) 0%, rgba(15,34,16,0.7) 100%);
+    z-index: 1;
+  }
+
+  /* Garden scene SVG background */
+  .hero-scene {
+    position: absolute; inset: 0; z-index: 0;
+    background: linear-gradient(180deg, #1a3d1a 0%, #0f2210 60%, #0a1a0a 100%);
+  }
+
+  /* The ugly/clean comparison section */
+  .hero-compare {
+    position: relative; z-index: 2;
+    display: flex; align-items: stretch;
+    height: 100vh;
+    width: 100%;
+  }
+
+  .garden-side {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    display: flex; align-items: flex-end;
+  }
+
+  .garden-ugly {
+    background:
+      linear-gradient(180deg, rgba(10,20,10,0.3) 0%, rgba(10,20,10,0.6) 100%),
+      linear-gradient(135deg, #2c4a1e 0%, #1a3010 30%, #3d5c2a 50%, #1e2e12 70%, #2a3d18 100%);
+  }
+
+  .garden-clean {
+    background:
+      linear-gradient(180deg, rgba(10,30,10,0.2) 0%, rgba(10,30,10,0.5) 100%),
+      linear-gradient(135deg, #2d6e2d 0%, #1a5c1a 20%, #4fa84f 45%, #2d8c2d 65%, #3d7a3d 100%);
+  }
+
+  /* Overgrown weeds illustration */
+  .ugly-elements {
+    position: absolute; inset: 0;
+    overflow: hidden;
+  }
+  .ugly-elements svg {
+    position: absolute; bottom: 0; left: 0; width: 100%; height: 85%;
+  }
+
+  /* Clean garden illustration */
+  .clean-elements {
+    position: absolute; inset: 0;
+    overflow: hidden;
+  }
+  .clean-elements svg {
+    position: absolute; bottom: 0; left: 0; width: 100%; height: 85%;
+  }
+
+  .divider-line {
+    position: absolute; left: 50%; top: 0; bottom: 0;
+    width: 4px; background: white; z-index: 10;
+    transform: translateX(-50%);
+  }
+  .divider-badge {
+    position: absolute; left: 50%; top: 50%;
+    transform: translate(-50%, -50%);
+    background: white; color: var(--dark);
+    width: 56px; height: 56px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; text-align: center;
+    line-height: 1.2; letter-spacing: 0.03em;
+    z-index: 11; box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  }
+
+  .side-label {
+    position: absolute; top: 120px; padding: 0 2rem;
+    z-index: 5;
+  }
+  .side-label.left { left: 0; }
+  .side-label.right { right: 0; text-align: right; }
+
+  .label-tag {
+    display: inline-block;
+    padding: 6px 14px; border-radius: 20px;
+    font-size: 12px; font-weight: 500; letter-spacing: 0.05em;
+    text-transform: uppercase; margin-bottom: 10px;
+  }
+  .label-ugly { background: rgba(150,50,50,0.8); color: #ffd0d0; }
+  .label-clean { background: rgba(45,110,45,0.85); color: #d0ffd0; }
+  .label-headline {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(22px, 3.5vw, 42px);
+    color: white; line-height: 1.2; font-weight: 700;
+    text-shadow: 0 2px 20px rgba(0,0,0,0.5);
+  }
+  .label-sub { font-size: 14px; color: rgba(255,255,255,0.7); margin-top: 6px; }
+
+  /* Hero bottom CTA overlay */
+  .hero-cta-bar {
+    position: absolute; bottom: 0; left: 0; right: 0; z-index: 20;
+    background: linear-gradient(0deg, rgba(10,20,10,0.97) 0%, transparent 100%);
+    padding: 3rem 2rem 2.5rem;
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+  }
+
+  .hero-main-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(32px, 5vw, 62px);
+    color: white; font-weight: 900; line-height: 1.1;
+    margin-bottom: 1rem;
+  }
+  .hero-main-title em { color: var(--bright); font-style: normal; }
+  .hero-subtitle { font-size: clamp(14px, 1.8vw, 18px); color: rgba(255,255,255,0.7); max-width: 520px; line-height: 1.6; margin-bottom: 1.75rem; }
+
+  .hero-buttons { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-bottom: 1.5rem; }
+  .btn-primary {
+    background: var(--bright); color: var(--dark);
+    padding: 15px 32px; border-radius: 10px;
+    font-size: 16px; font-weight: 500; text-decoration: none;
+    border: none; cursor: pointer;
+    transition: all 0.2s;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .btn-primary:hover { background: var(--lime); transform: translateY(-2px); }
+  .btn-secondary {
+    background: transparent; color: white;
+    padding: 15px 32px; border-radius: 10px;
+    font-size: 16px; font-weight: 400; text-decoration: none;
+    border: 1.5px solid rgba(255,255,255,0.3); cursor: pointer;
+    transition: all 0.2s;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .btn-secondary:hover { border-color: rgba(255,255,255,0.7); background: rgba(255,255,255,0.07); }
+
+  .hero-trust { display: flex; gap: 1.5rem; flex-wrap: wrap; justify-content: center; }
+  .trust-item { display: flex; align-items: center; gap: 7px; font-size: 13px; color: rgba(255,255,255,0.6); }
+  .trust-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--bright); }
+
+  /* ─── SECTIONS ─── */
+  section { padding: 5rem 2rem; }
+  .container { max-width: 1100px; margin: 0 auto; }
+
+  .section-label {
+    font-size: 12px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--green); margin-bottom: 0.75rem;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 4vw, 44px);
+    font-weight: 700; color: var(--dark); line-height: 1.2;
+    margin-bottom: 1rem;
+  }
+  .section-text { font-size: 16px; color: var(--muted); line-height: 1.75; max-width: 540px; }
+
+  /* ─── HOW IT WORKS ─── */
+  .how-section { background: var(--dark); }
+  .how-section .section-title { color: white; }
+  .how-section .section-label { color: var(--bright); }
+  .how-section .section-text { color: rgba(255,255,255,0.6); }
+
+  .steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; margin-top: 3rem; }
+  .step {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    padding: 2rem;
+    position: relative;
+    transition: background 0.3s;
+  }
+  .step:hover { background: rgba(79,168,79,0.1); }
+  .step:first-child { border-radius: 14px 0 0 14px; }
+  .step:last-child { border-radius: 0 14px 14px 0; }
+  .step-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 56px; font-weight: 900;
+    color: rgba(79,168,79,0.2);
+    line-height: 1; margin-bottom: 1rem;
+  }
+  .step-title { font-size: 18px; font-weight: 500; color: white; margin-bottom: 0.5rem; }
+  .step-text { font-size: 14px; color: rgba(255,255,255,0.55); line-height: 1.65; }
+  .step-arrow {
+    position: absolute; right: -14px; top: 50%;
+    transform: translateY(-50%);
+    color: var(--bright); font-size: 20px; z-index: 2;
+  }
+
+  /* ─── SERVICES ─── */
+  .services-section { background: var(--cream); }
+
+  .services-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-top: 3rem; }
+  .service-card {
+    background: white; border-radius: 16px;
+    overflow: hidden; border: 1px solid rgba(0,0,0,0.06);
+    transition: transform 0.25s, box-shadow 0.25s;
+  }
+  .service-card:hover { transform: translateY(-6px); box-shadow: 0 20px 50px rgba(15,34,16,0.12); }
+  .service-img {
+    height: 200px; position: relative; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .service-img-gardening { background: linear-gradient(135deg, #1a5c1a 0%, #2d8c2d 100%); }
+  .service-img-cleaning { background: linear-gradient(135deg, #1a3d5c 0%, #2d6e8c 100%); }
+  .service-img-handyman { background: linear-gradient(135deg, #3d2a1a 0%, #8c5c2d 100%); }
+  .service-icon { font-size: 64px; position: relative; z-index: 1; }
+  .service-body { padding: 1.5rem; }
+  .service-name { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 700; color: var(--dark); margin-bottom: 0.5rem; }
+  .service-desc { font-size: 14px; color: var(--muted); line-height: 1.65; margin-bottom: 1rem; }
+  .service-audience {
+    display: inline-block; padding: 4px 12px;
+    background: var(--pale); color: var(--green);
+    border-radius: 20px; font-size: 12px; font-weight: 500;
+  }
+
+  /* ─── QUOTE FORM ─── */
+  .quote-section {
+    background: linear-gradient(135deg, var(--dark) 0%, var(--mid) 100%);
+    position: relative; overflow: hidden;
+  }
+  .quote-section::before {
+    content: '';
+    position: absolute; top: -50%; right: -20%;
+    width: 600px; height: 600px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(79,168,79,0.12) 0%, transparent 70%);
+  }
+  .quote-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; }
+  .quote-left .section-title { color: white; }
+  .quote-left .section-label { color: var(--bright); }
+  .quote-left .section-text { color: rgba(255,255,255,0.65); }
+
+  .quote-features { margin-top: 2rem; display: flex; flex-direction: column; gap: 14px; }
+  .q-feat { display: flex; align-items: flex-start; gap: 12px; }
+  .q-feat-icon {
+    width: 36px; height: 36px; border-radius: 8px;
+    background: rgba(79,168,79,0.15); color: var(--bright);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; flex-shrink: 0;
+  }
+  .q-feat-text { font-size: 14px; color: rgba(255,255,255,0.7); line-height: 1.5; }
+  .q-feat-text strong { color: white; font-weight: 500; display: block; margin-bottom: 2px; }
+
+  .quote-form {
+    background: white; border-radius: 18px;
+    padding: 2rem; position: relative; z-index: 1;
+  }
+  .form-title { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; color: var(--dark); margin-bottom: 1.5rem; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  .form-group { margin-bottom: 12px; }
+  .form-group label { display: block; font-size: 12px; font-weight: 500; color: var(--muted); margin-bottom: 5px; letter-spacing: 0.03em; text-transform: uppercase; }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%; padding: 11px 14px;
+    border: 1.5px solid #e0e8e0; border-radius: 9px;
+    font-family: 'DM Sans', sans-serif; font-size: 14px; color: var(--text);
+    background: #fafcfa; outline: none;
+    transition: border-color 0.2s;
+    -webkit-appearance: none;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--bright); background: white; }
+  .form-group textarea { resize: none; height: 80px; }
+  .form-submit {
+    width: 100%; background: var(--dark); color: white;
+    border: none; border-radius: 10px; padding: 14px;
+    font-family: 'DM Sans', sans-serif; font-size: 16px; font-weight: 500;
+    cursor: pointer; transition: background 0.2s, transform 0.15s;
+  }
+  .form-submit:hover { background: var(--green); transform: translateY(-1px); }
+  .form-note { font-size: 11px; color: #aaa; text-align: center; margin-top: 8px; }
+
+  /* ─── OFFERS STRIP ─── */
+  .offers-strip {
+    background: var(--bright); padding: 1.25rem 2rem;
+    display: flex; align-items: center; justify-content: center;
+    gap: 2rem; flex-wrap: wrap;
+  }
+  .offer-item { display: flex; align-items: center; gap: 10px; }
+  .offer-icon { font-size: 20px; }
+  .offer-text { font-size: 14px; color: var(--dark); font-weight: 500; }
+  .offer-separator { color: rgba(15,34,16,0.3); font-size: 20px; }
+
+  /* ─── REFERRAL ─── */
+  .referral-section { background: var(--cream); }
+  .referral-card {
+    background: var(--dark); border-radius: 20px;
+    padding: 3rem; display: flex; align-items: center; gap: 3rem;
+    position: relative; overflow: hidden;
+  }
+  .referral-card::before {
+    content: '';
+    position: absolute; right: -100px; top: -100px;
+    width: 350px; height: 350px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(79,168,79,0.15) 0%, transparent 70%);
+  }
+  .referral-big { font-family: 'Playfair Display', serif; font-size: 72px; font-weight: 900; color: var(--bright); line-height: 1; flex-shrink: 0; }
+  .referral-text .section-title { color: white; font-size: 28px; }
+  .referral-text p { color: rgba(255,255,255,0.65); font-size: 15px; line-height: 1.65; margin-top: 8px; }
+  .referral-cta { margin-top: 1.25rem; display: inline-block; }
+
+  /* ─── GUARANTEE ─── */
+  .guarantees { background: white; }
+  .guarantee-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; margin-top: 3rem; }
+  .g-card {
+    text-align: center; padding: 1.75rem 1.25rem;
+    border: 1px solid #e8f0e8; border-radius: 14px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .g-card:hover { border-color: var(--bright); box-shadow: 0 8px 30px rgba(45,110,45,0.08); }
+  .g-icon { font-size: 36px; margin-bottom: 0.75rem; display: block; }
+  .g-title { font-size: 15px; font-weight: 500; color: var(--dark); margin-bottom: 0.4rem; }
+  .g-text { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+  /* ─── TESTIMONIALS ─── */
+  .testi-section { background: var(--cream); }
+  .testi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-top: 3rem; }
+  .testi-card {
+    background: white; border-radius: 14px; padding: 1.5rem;
+    border: 1px solid rgba(0,0,0,0.06);
+    position: relative;
+  }
+  .testi-quote { font-size: 40px; color: var(--pale); line-height: 1; margin-bottom: 0.5rem; font-family: Georgia, serif; }
+  .testi-text { font-size: 14px; color: var(--muted); line-height: 1.7; margin-bottom: 1rem; }
+  .testi-author { display: flex; align-items: center; gap: 10px; }
+  .testi-avatar {
+    width: 38px; height: 38px; border-radius: 50%;
+    background: var(--pale); color: var(--green);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 500; font-size: 14px;
+  }
+  .testi-name { font-size: 13px; font-weight: 500; color: var(--dark); }
+  .testi-loc { font-size: 12px; color: #aaa; }
+  .stars { color: var(--gold); font-size: 13px; margin-bottom: 8px; }
+
+  /* ─── FOOTER ─── */
+  footer {
+    background: var(--dark); color: white;
+    padding: 4rem 2rem 2rem;
+  }
+  .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 3rem; max-width: 1100px; margin: 0 auto 3rem; }
+  .footer-brand { }
+  .footer-logo { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 700; color: white; margin-bottom: 0.75rem; display: flex; align-items: center; gap: 10px; }
+  .footer-tagline { font-size: 13px; color: rgba(255,255,255,0.5); font-style: italic; margin-bottom: 1rem; }
+  .footer-desc { font-size: 13px; color: rgba(255,255,255,0.5); line-height: 1.7; }
+  .footer-col h4 { font-size: 13px; font-weight: 500; color: rgba(255,255,255,0.5); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 1rem; }
+  .footer-col ul { list-style: none; }
+  .footer-col ul li { margin-bottom: 8px; }
+  .footer-col ul li a { font-size: 14px; color: rgba(255,255,255,0.7); text-decoration: none; transition: color 0.2s; }
+  .footer-col ul li a:hover { color: var(--bright); }
+  .social-links { display: flex; gap: 10px; margin-top: 1rem; }
+  .social-btn {
+    width: 36px; height: 36px; border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.15);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; text-decoration: none;
+    transition: border-color 0.2s, background 0.2s;
+    color: white;
+  }
+  .social-btn:hover { border-color: var(--bright); background: rgba(79,168,79,0.15); }
+  .footer-bottom {
+    max-width: 1100px; margin: 0 auto;
+    padding-top: 2rem; border-top: 1px solid rgba(255,255,255,0.08);
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 1rem;
+  }
+  .footer-copy { font-size: 13px; color: rgba(255,255,255,0.4); }
+  .footer-love { font-size: 13px; color: rgba(255,255,255,0.4); font-style: italic; }
+  .footer-love span { color: var(--bright); }
+
+  /* ─── SUGGESTION BOX ─── */
+  .suggestion-section { background: white; padding: 3rem 2rem; text-align: center; border-top: 1px solid #e8f0e8; }
+  .suggestion-inner { max-width: 500px; margin: 0 auto; }
+  .suggestion-inner h3 { font-family: 'Playfair Display', serif; font-size: 22px; color: var(--dark); margin-bottom: 0.5rem; }
+  .suggestion-inner p { font-size: 14px; color: var(--muted); margin-bottom: 1.25rem; }
+  .suggestion-row { display: flex; gap: 8px; }
+  .suggestion-row input {
+    flex: 1; padding: 11px 14px; border: 1.5px solid #e0e8e0; border-radius: 9px;
+    font-family: 'DM Sans', sans-serif; font-size: 14px; outline: none;
+    transition: border-color 0.2s;
+  }
+  .suggestion-row input:focus { border-color: var(--bright); }
+  .suggestion-row button {
+    padding: 11px 20px; background: var(--dark); color: white;
+    border: none; border-radius: 9px; font-family: 'DM Sans', sans-serif;
+    font-size: 14px; font-weight: 500; cursor: pointer;
+    transition: background 0.2s;
+  }
+  .suggestion-row button:hover { background: var(--green); }
+
+  /* ─── APPRECIATION SECTION ─── */
+  .appreciation {
+    background: var(--dark);
+    padding: 5rem 2rem;
+    text-align: center;
+    position: relative; overflow: hidden;
+  }
+  .appreciation::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 80% 50% at 50% 50%, rgba(79,168,79,0.08) 0%, transparent 70%);
+  }
+  .appr-inner { max-width: 640px; margin: 0 auto; position: relative; z-index: 1; }
+  .appr-icon { font-size: 40px; margin-bottom: 1.25rem; display: block; }
+  .appr-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(22px, 3vw, 34px); font-weight: 700;
+    color: white; margin-bottom: 1rem; line-height: 1.3;
+  }
+  .appr-title em { color: var(--bright); font-style: normal; }
+  .appr-text { font-size: 15px; color: rgba(255,255,255,0.6); line-height: 1.8; margin-bottom: 1.5rem; }
+  .appr-sig {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px; color: rgba(255,255,255,0.4); font-style: italic;
+  }
+  .appr-sig span { color: var(--bright); }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 768px) {
+    nav { padding: 0.875rem 1rem; }
+    .nav-links { display: none; }
+    .steps-grid { grid-template-columns: 1fr; gap: 1px; }
+    .step:first-child { border-radius: 14px 14px 0 0; }
+    .step:last-child { border-radius: 0 0 14px 14px; }
+    .step-arrow { display: none; }
+    .services-grid { grid-template-columns: 1fr; }
+    .quote-grid { grid-template-columns: 1fr; gap: 2rem; }
+    .form-row { grid-template-columns: 1fr; }
+    .guarantee-grid { grid-template-columns: repeat(2, 1fr); }
+    .testi-grid { grid-template-columns: 1fr; }
+    .referral-card { flex-direction: column; gap: 1.5rem; padding: 2rem; }
+    .footer-grid { grid-template-columns: 1fr 1fr; gap: 2rem; }
+    .hero-compare { flex-direction: column; }
+    .divider-line { left: 0; right: 0; top: 50%; bottom: auto; width: 100%; height: 4px; }
+    .divider-badge { left: 50%; top: 50%; }
+    .side-label { top: auto; bottom: 40px; }
+    .side-label.right { right: 0; text-align: right; }
+  }
+
+  /* ─── SCROLL ANIMATIONS ─── */
+  .reveal {
+    opacity: 0; transform: translateY(28px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* sticky CTA bar */
+  .sticky-cta {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+    background: var(--dark); border-top: 2px solid var(--bright);
+    padding: 0.75rem 2rem;
+    display: none; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 8px;
+    transform: translateY(100%);
+    transition: transform 0.3s ease;
+  }
+  .sticky-cta.show { transform: translateY(0); display: flex; }
+  .sticky-text { font-size: 14px; color: white; }
+  .sticky-text strong { color: var(--bright); }
+</style>
+</head>
+<body>
+
+<!-- ─── POPUP ─── -->
+<div class="popup-overlay" id="popup">
+  <div class="popup">
+    <div class="popup-img">
+      <div class="popup-season-tag">☀️ Summer 2025</div>
+      <button class="popup-close" onclick="closePopup()">✕</button>
+      <svg viewBox="0 0 120 80" width="220" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- sun -->
+        <circle cx="60" cy="20" r="10" fill="#FFD54F" opacity="0.9"/>
+        <line x1="60" y1="4" x2="60" y2="0" stroke="#FFD54F" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="60" y1="40" x2="60" y2="36" stroke="#FFD54F" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="44" y1="20" x2="40" y2="20" stroke="#FFD54F" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="80" y1="20" x2="76" y2="20" stroke="#FFD54F" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="49" y1="9" x2="46" y2="6" stroke="#FFD54F" stroke-width="2" stroke-linecap="round"/>
+        <line x1="74" y1="9" x2="77" y2="6" stroke="#FFD54F" stroke-width="2" stroke-linecap="round"/>
+        <!-- lawn -->
+        <rect x="0" y="60" width="120" height="20" fill="#2d6e2d" opacity="0.8"/>
+        <!-- trees -->
+        <ellipse cx="25" cy="52" rx="12" ry="14" fill="#4fa84f" opacity="0.9"/>
+        <rect x="23" y="60" width="4" height="8" fill="#5c3a1a"/>
+        <ellipse cx="95" cy="50" rx="10" ry="12" fill="#3d8c3d" opacity="0.9"/>
+        <rect x="93" y="58" width="4" height="8" fill="#5c3a1a"/>
+        <!-- path -->
+        <ellipse cx="60" cy="70" rx="14" ry="4" fill="#c8a84b" opacity="0.6"/>
+      </svg>
+    </div>
+    <div class="popup-body">
+      <div class="popup-title">Now is the time to book your <span>Summer Lawn Trim</span> 🌿</div>
+      <div class="popup-text">Your garden has enormous potential — don't let another season slip by. Book this week and see the transformation for yourself. Free quote, confirmed within 24 hours.</div>
+      <a href="#quote" class="popup-btn" onclick="closePopup()">Get My Free Summer Quote →</a>
+      <span class="popup-skip" onclick="closePopup()">Maybe later</span>
+    </div>
+  </div>
+</div>
+
+<!-- ─── NAV ─── -->
+<nav>
+  <div class="nav-logo">
+    <div class="nav-logo-icon">
+      <svg viewBox="0 0 20 20" fill="none">
+        <path d="M10 2 L10 16 M6 7 L10 2 L14 7 M4 18 L16 18" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M4 14 Q10 11 16 14" stroke="rgba(255,255,255,0.6)" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+      </svg>
+    </div>
+    <span class="nav-brand">Rake Crew</span>
+  </div>
+  <div class="nav-links">
+    <a href="#services">Services</a>
+    <a href="#how">How It Works</a>
+    <a href="#offers">Offers</a>
+    <a href="#quote">Contact</a>
+  </div>
+  <a href="#quote" class="nav-cta">Free Quote →</a>
+</nav>
+
+<!-- ─── STICKY CTA ─── -->
+<div class="sticky-cta" id="stickyCta">
+  <div class="sticky-text">Ready to transform your space? <strong>Free quote — confirmed in 24 hours.</strong></div>
+  <a href="#quote" class="btn-primary" style="padding: 10px 22px; font-size: 14px;">Get a Free Quote →</a>
+</div>
+
+<!-- ─── HERO ─── -->
+<section style="padding:0;" id="hero">
+  <div class="hero">
+    <div class="hero-scene"></div>
+    <div class="hero-bg"></div>
+
+    <!-- Garden comparison -->
+    <div class="hero-compare">
+      <!-- LEFT — ugly garden -->
+      <div class="garden-side garden-ugly">
+        <div class="ugly-elements">
+          <svg viewBox="0 0 400 320" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Ground -->
+            <rect x="0" y="250" width="400" height="70" fill="#2a2010" opacity="0.8"/>
+            <!-- Patchy dead grass -->
+            <rect x="0" y="240" width="400" height="15" fill="#3d3010" opacity="0.7"/>
+            <!-- Overgrown weeds everywhere -->
+            <g opacity="0.85">
+              <!-- Tall weeds left cluster -->
+              <line x1="30" y1="250" x2="20" y2="160" stroke="#4a5e20" stroke-width="3" stroke-linecap="round"/>
+              <ellipse cx="20" cy="155" rx="14" ry="10" fill="#3a4e15" opacity="0.9"/>
+              <line x1="55" y1="250" x2="65" y2="140" stroke="#5a6e25" stroke-width="2.5" stroke-linecap="round"/>
+              <ellipse cx="65" cy="135" rx="12" ry="9" fill="#4a5e18" opacity="0.9"/>
+              <line x1="40" y1="250" x2="48" y2="170" stroke="#3e5218" stroke-width="2" stroke-linecap="round"/>
+              <!-- Drooping dead flowers -->
+              <line x1="80" y1="250" x2="78" y2="180" stroke="#6e5a20" stroke-width="2.5" stroke-linecap="round"/>
+              <circle cx="78" cy="175" r="7" fill="#8a6e25" opacity="0.8"/>
+              <!-- Thorny bush mid -->
+              <ellipse cx="140" cy="220" rx="55" ry="40" fill="#2e3d15" opacity="0.7"/>
+              <ellipse cx="130" cy="210" rx="40" ry="30" fill="#3a4a1a" opacity="0.8"/>
+              <!-- More weeds -->
+              <line x1="200" y1="250" x2="195" y2="155" stroke="#4a5a1a" stroke-width="2.5" stroke-linecap="round"/>
+              <ellipse cx="195" cy="150" rx="15" ry="11" fill="#3c4e18" opacity="0.9"/>
+              <line x1="220" y1="250" x2="230" y2="175" stroke="#526020" stroke-width="2" stroke-linecap="round"/>
+              <ellipse cx="230" cy="170" rx="12" ry="9" fill="#485a18"/>
+              <!-- Dead overgrown right -->
+              <ellipse cx="300" cy="215" rx="65" ry="45" fill="#283515" opacity="0.75"/>
+              <line x1="340" y1="250" x2="355" y2="150" stroke="#4e5e1e" stroke-width="3" stroke-linecap="round"/>
+              <ellipse cx="355" cy="145" rx="16" ry="11" fill="#3e4e18"/>
+              <line x1="380" y1="250" x2="375" y2="170" stroke="#506020" stroke-width="2.5" stroke-linecap="round"/>
+            </g>
+            <!-- Scattered brown leaves -->
+            <ellipse cx="100" cy="248" rx="8" ry="4" fill="#6e4e1a" opacity="0.6" transform="rotate(-20 100 248)"/>
+            <ellipse cx="170" cy="252" rx="6" ry="3" fill="#7a5520" opacity="0.5" transform="rotate(15 170 252)"/>
+            <ellipse cx="250" cy="246" rx="7" ry="3.5" fill="#6a4a18" opacity="0.55" transform="rotate(-10 250 246)"/>
+            <!-- Broken fence post -->
+            <rect x="360" y="190" width="8" height="65" fill="#7a5535" opacity="0.6" transform="rotate(8 364 255)"/>
+            <rect x="340" y="200" width="28" height="5" fill="#8a6040" opacity="0.5"/>
+          </svg>
+        </div>
+        <div class="side-label left">
+          <span class="label-tag label-ugly">Before Rake Crew</span>
+          <div class="label-headline">Neglected.<br>Overgrown.<br>Forgotten.</div>
+        </div>
+      </div>
+
+      <!-- DIVIDER -->
+      <div style="position:absolute; left:50%; top:0; bottom:0; width:4px; background:white; z-index:10; transform:translateX(-50%);"></div>
+      <div class="divider-badge" style="position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); background:white; color:var(--dark); width:60px; height:60px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700; text-align:center; line-height:1.2; z-index:11; box-shadow:0 4px 20px rgba(0,0,0,0.3);">VS</div>
+
+      <!-- RIGHT — clean garden -->
+      <div class="garden-side garden-clean">
+        <div class="clean-elements">
+          <svg viewBox="0 0 400 320" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Sky glow -->
+            <ellipse cx="200" cy="100" rx="200" ry="150" fill="rgba(100,200,100,0.08)"/>
+            <!-- Manicured lawn base -->
+            <rect x="0" y="250" width="400" height="70" fill="#1a5c1a"/>
+            <rect x="0" y="240" width="400" height="14" fill="#2d7a2d"/>
+            <!-- Mown stripes -->
+            <rect x="0" y="240" width="400" height="7" fill="rgba(255,255,255,0.05)"/>
+            <rect x="0" y="254" width="400" height="7" fill="rgba(0,0,0,0.08)"/>
+            <!-- Shaped round hedges -->
+            <ellipse cx="70" cy="220" rx="52" ry="48" fill="#2d7a2d" opacity="0.9"/>
+            <ellipse cx="70" cy="215" rx="45" ry="42" fill="#3d8c3d"/>
+            <!-- Topiary detail highlights -->
+            <ellipse cx="58" cy="205" rx="18" ry="14" fill="#4fa84f" opacity="0.5"/>
+            <!-- Tall shaped tree left -->
+            <rect x="28" y="155" width="10" height="90" fill="#5c3a1a"/>
+            <ellipse cx="33" cy="150" rx="22" ry="32" fill="#1a5c1a"/>
+            <ellipse cx="33" cy="138" rx="16" ry="22" fill="#2d8c2d"/>
+            <ellipse cx="33" cy="130" rx="10" ry="14" fill="#3dab3d"/>
+            <!-- Flower border low -->
+            <ellipse cx="140" cy="245" rx="10" ry="6" fill="#f9a825" opacity="0.9"/>
+            <ellipse cx="160" cy="243" rx="8" ry="5" fill="#ef5350" opacity="0.85"/>
+            <ellipse cx="180" cy="246" rx="9" ry="5" fill="#f06292" opacity="0.9"/>
+            <ellipse cx="200" cy="244" rx="8" ry="5" fill="#fff176" opacity="0.85"/>
+            <ellipse cx="220" cy="246" rx="9" ry="5" fill="#ef5350" opacity="0.8"/>
+            <ellipse cx="240" cy="243" rx="8" ry="5" fill="#f9a825" opacity="0.85"/>
+            <!-- Flower stems -->
+            <line x1="140" y1="248" x2="140" y2="258" stroke="#2d6e2d" stroke-width="1.5"/>
+            <line x1="160" y1="247" x2="160" y2="258" stroke="#2d6e2d" stroke-width="1.5"/>
+            <line x1="180" y1="249" x2="180" y2="258" stroke="#2d6e2d" stroke-width="1.5"/>
+            <!-- Round shaped hedges right -->
+            <ellipse cx="310" cy="218" rx="58" ry="52" fill="#258025" opacity="0.9"/>
+            <ellipse cx="310" cy="212" rx="50" ry="45" fill="#3d9e3d"/>
+            <ellipse cx="298" cy="200" rx="20" ry="16" fill="#4fbc4f" opacity="0.5"/>
+            <!-- Tall shaped tree right -->
+            <rect x="368" y="160" width="10" height="85" fill="#5c3a1a"/>
+            <ellipse cx="373" cy="155" rx="20" ry="28" fill="#1a6e1a"/>
+            <ellipse cx="373" cy="144" rx="14" ry="20" fill="#2d8c2d"/>
+            <ellipse cx="373" cy="135" rx="9" ry="12" fill="#3dab3d"/>
+            <!-- Garden path -->
+            <ellipse cx="200" cy="260" rx="30" ry="7" fill="#c8b090" opacity="0.6"/>
+            <rect x="186" y="255" width="28" height="12" rx="3" fill="#d4bc9a" opacity="0.5"/>
+          </svg>
+        </div>
+        <div class="side-label right">
+          <span class="label-tag label-clean">After Rake Crew</span>
+          <div class="label-headline">Shaped.<br>Flourishing.<br>Yours.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hero CTA overlay -->
+    <div class="hero-cta-bar">
+      <div class="hero-main-title">Your garden has <em>potential</em>.<br>Let us reveal it.</div>
+      <div class="hero-subtitle">Gardening, cleaning & handyman services across the UK — booked in minutes, transformed in a day.</div>
+      <div class="hero-buttons">
+        <a href="#quote" class="btn-primary">Get a Free Quote →</a>
+        <a href="#how" class="btn-secondary">See How It Works</a>
+      </div>
+      <div class="hero-trust">
+        <div class="trust-item"><div class="trust-dot"></div>Free quotation</div>
+        <div class="trust-item"><div class="trust-dot"></div>Confirmed within 24 hrs</div>
+        <div class="trust-item"><div class="trust-dot"></div>Local UK traders</div>
+        <div class="trust-item"><div class="trust-dot"></div>All areas covered</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── OFFERS STRIP ─── -->
+<div class="offers-strip" id="offers">
+  <div class="offer-item"><span class="offer-icon">🌿</span><span class="offer-text">Summer trim special — on now</span></div>
+  <div class="offer-separator">·</div>
+  <div class="offer-item"><span class="offer-icon">🎁</span><span class="offer-text">Refer a friend — get 10% off</span></div>
+  <div class="offer-separator">·</div>
+  <div class="offer-item"><span class="offer-icon">⚡</span><span class="offer-text">Seasonal offer every 2 months — SMS reminders on</span></div>
+  <div class="offer-separator">·</div>
+  <div class="offer-item"><span class="offer-icon">📋</span><span class="offer-text">Free quote before every job</span></div>
+</div>
+
+<!-- ─── HOW IT WORKS ─── -->
+<section class="how-section" id="how">
+  <div class="container">
+    <div style="max-width:540px;" class="reveal">
+      <div class="section-label">Simple process</div>
+      <div class="section-title">From request to transformation in 3 steps</div>
+      <div class="section-text">We connect you with trusted local professionals. You get a free quote, confirm the booking, and watch your space come alive.</div>
+    </div>
+    <div class="steps-grid reveal" style="transition-delay:0.1s;">
+      <div class="step">
+        <div class="step-num">01</div>
+        <div class="step-title">Request a free quote</div>
+        <div class="step-text">Fill in the form below. Tell us what you need — we'll match you with the right local trader and send a quote within 24 hours. No obligation, ever.</div>
+        <div class="step-arrow">→</div>
+      </div>
+      <div class="step">
+        <div class="step-num">02</div>
+        <div class="step-title">Confirm your booking</div>
+        <div class="step-text">Happy with the quote? We lock in a date that suits you. You'll receive a booking confirmation by SMS or email. Clear, simple, no surprises.</div>
+        <div class="step-arrow">→</div>
+      </div>
+      <div class="step">
+        <div class="step-num">03</div>
+        <div class="step-title">Watch the transformation</div>
+        <div class="step-text">Your local trader arrives on time and gets to work. We ask that you supervise during the job so everything is done exactly to your liking.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── SERVICES ─── -->
+<section class="services-section" id="services">
+  <div class="container">
+    <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:1rem; margin-bottom:0;" class="reveal">
+      <div>
+        <div class="section-label">What we do</div>
+        <div class="section-title">Three services.<br>One trusted crew.</div>
+      </div>
+      <a href="#quote" class="btn-primary" style="background:var(--dark); color:white;">Book Any Service →</a>
+    </div>
+    <div class="services-grid">
+      <div class="service-card reveal" style="transition-delay:0.05s;">
+        <div class="service-img service-img-gardening">
+          <svg viewBox="0 0 80 80" width="100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="40" cy="35" rx="22" ry="26" fill="rgba(255,255,255,0.15)"/>
+            <ellipse cx="40" cy="30" rx="16" ry="20" fill="rgba(255,255,255,0.2)"/>
+            <rect x="37" y="50" width="6" height="20" rx="3" fill="rgba(255,255,255,0.3)"/>
+            <ellipse cx="25" cy="38" rx="12" ry="16" fill="rgba(255,255,255,0.1)"/>
+            <ellipse cx="55" cy="36" rx="12" ry="16" fill="rgba(255,255,255,0.1)"/>
+          </svg>
+        </div>
+        <div class="service-body">
+          <div class="service-name">Gardening</div>
+          <div class="service-desc">From wild and overgrown to shaped and flourishing. Lawn mowing, hedge trimming, weeding, planting and full garden transformations.</div>
+          <span class="service-audience">Ideal for busy people & retirees · Ages 20–80</span>
+        </div>
+      </div>
+      <div class="service-card reveal" style="transition-delay:0.1s;">
+        <div class="service-img service-img-cleaning">
+          <svg viewBox="0 0 80 80" width="100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="25" y="20" width="30" height="40" rx="6" fill="rgba(255,255,255,0.15)"/>
+            <path d="M32 35 L48 35 M32 42 L44 42 M32 28 L48 28" stroke="rgba(255,255,255,0.5)" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="52" cy="52" r="12" fill="rgba(255,255,255,0.12)"/>
+            <path d="M47 52 L51 56 L57 48" stroke="rgba(255,255,255,0.6)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="service-body">
+          <div class="service-name">Cleaning</div>
+          <div class="service-desc">Deep cleans, end-of-tenancy cleans, and regular housekeeping. Leave your property spotless and your deposit safe.</div>
+          <span class="service-audience">End-of-tenancy specialists · All property types</span>
+        </div>
+      </div>
+      <div class="service-card reveal" style="transition-delay:0.15s;">
+        <div class="service-img service-img-handyman">
+          <svg viewBox="0 0 80 80" width="100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M25 55 L45 35 M50 20 L60 30 L55 35 L45 35 L35 45 L30 55 L25 55 L25 50 L35 40" stroke="rgba(255,255,255,0.5)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="52" cy="28" r="8" fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.4)" stroke-width="2"/>
+          </svg>
+        </div>
+        <div class="service-body">
+          <div class="service-name">Handyman</div>
+          <div class="service-desc">Small repairs, flat-pack assembly, fixture installations and general household fixes. Local, reliable and fairly priced.</div>
+          <span class="service-audience">Any property · All types of jobs</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── GUARANTEES ─── -->
+<section class="guarantees" id="guarantees">
+  <div class="container">
+    <div style="text-align:center;" class="reveal">
+      <div class="section-label">Why choose us</div>
+      <div class="section-title" style="max-width:500px; margin:0 auto 0.5rem;">Built on values you can count on</div>
+    </div>
+    <div class="guarantee-grid">
+      <div class="g-card reveal" style="transition-delay:0.05s;">
+        <span class="g-icon">⚡</span>
+        <div class="g-title">24-Hour Response</div>
+        <div class="g-text">Every quote request is responded to within 24 hours — no chasing required.</div>
+      </div>
+      <div class="g-card reveal" style="transition-delay:0.1s;">
+        <span class="g-icon">📍</span>
+        <div class="g-title">Truly Local</div>
+        <div class="g-text">All traders are local to your area — they know your neighbourhood and take pride in it.</div>
+      </div>
+      <div class="g-card reveal" style="transition-delay:0.15s;">
+        <span class="g-icon">💷</span>
+        <div class="g-title">Price to Match Quality</div>
+        <div class="g-text">Fair, transparent pricing. Your free quote is agreed before any work begins — no hidden fees.</div>
+      </div>
+      <div class="g-card reveal" style="transition-delay:0.2s;">
+        <span class="g-icon">🤝</span>
+        <div class="g-title">Easy to Work With</div>
+        <div class="g-text">We keep it simple: clear communication, flexible scheduling, and friendly service every time.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── QUOTE FORM ─── -->
+<section class="quote-section" id="quote">
+  <div class="container">
+    <div class="quote-grid">
+      <div class="quote-left reveal">
+        <div class="section-label">Free quotation</div>
+        <div class="section-title" style="color:white;">Get your free quote today</div>
+        <div class="section-text">No pressure, no commitment. Just a quick form and we'll be in touch within 24 hours with a fair quote matched to your job.</div>
+        <div class="quote-features">
+          <div class="q-feat">
+            <div class="q-feat-icon">✓</div>
+            <div class="q-feat-text">
+              <strong>Zero obligation</strong>
+              Request a quote, no strings attached. Decide after you've seen the price.
+            </div>
+          </div>
+          <div class="q-feat">
+            <div class="q-feat-icon">📱</div>
+            <div class="q-feat-text">
+              <strong>SMS & email confirmation</strong>
+              Booking details sent instantly once you're happy to proceed.
+            </div>
+          </div>
+          <div class="q-feat">
+            <div class="q-feat-icon">🌿</div>
+            <div class="q-feat-text">
+              <strong>Seasonal reminder service</strong>
+              Opt in to get an SMS reminder when our seasonal offers go live — every two months.
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="quote-form reveal" style="transition-delay:0.15s;">
+        <div class="form-title">Request your free quote</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>First name</label>
+            <input type="text" placeholder="Your name">
+          </div>
+          <div class="form-group">
+            <label>Last name</label>
+            <input type="text" placeholder="Surname">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Phone number</label>
+          <input type="tel" placeholder="+44 7700 000000">
+        </div>
+        <div class="form-group">
+          <label>Email address</label>
+          <input type="email" placeholder="your@email.com">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Service needed</label>
+            <select>
+              <option>Gardening</option>
+              <option>Cleaning</option>
+              <option>Handyman</option>
+              <option>Multiple services</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Postcode</label>
+            <input type="text" placeholder="e.g. SW1A 1AA">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Tell us about your job</label>
+          <textarea placeholder="A brief description — size of garden, type of clean, what needs fixing..."></textarea>
+        </div>
+        <button class="form-submit" onclick="handleSubmit()">Send My Free Quote Request →</button>
+        <div class="form-note">We respond within 24 hours · No obligation · Your data stays private</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── REFERRAL ─── -->
+<section class="referral-section" id="referral">
+  <div class="container">
+    <div class="referral-card reveal">
+      <div class="referral-big">10%</div>
+      <div class="referral-text">
+        <div class="section-title" style="font-size:28px;">Refer a friend, save on your next job</div>
+        <p>Know someone who needs a gardener, cleaner or handyman? Pass on Rake Crew and when they book, you'll get 10% off your next service. Easy as that.</p>
+        <a href="#quote" class="btn-primary referral-cta" style="display:inline-flex; margin-top:1.25rem;">Refer Someone Today →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── TESTIMONIALS ─── -->
+<section class="testi-section">
+  <div class="container">
+    <div style="text-align:center;" class="reveal">
+      <div class="section-label">What customers say</div>
+      <div class="section-title" style="max-width:440px; margin:0 auto;">Real gardens. Real people. Real results.</div>
+    </div>
+    <div class="testi-grid">
+      <div class="testi-card reveal" style="transition-delay:0.05s;">
+        <div class="stars">★★★★★</div>
+        <div class="testi-quote">"</div>
+        <div class="testi-text">I hadn't touched my garden in two years. They turned it around in one afternoon — I was honestly shocked. Booked again next month.</div>
+        <div class="testi-author">
+          <div class="testi-avatar">MJ</div>
+          <div>
+            <div class="testi-name">Margaret J.</div>
+            <div class="testi-loc">Manchester · Gardening</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card reveal" style="transition-delay:0.1s;">
+        <div class="stars">★★★★★</div>
+        <div class="testi-quote">"</div>
+        <div class="testi-text">End-of-tenancy clean was done brilliantly. Got my full deposit back. The response was fast, the quote was fair, and they showed up on time.</div>
+        <div class="testi-author">
+          <div class="testi-avatar">TR</div>
+          <div>
+            <div class="testi-name">Tom R.</div>
+            <div class="testi-loc">Bristol · Cleaning</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card reveal" style="transition-delay:0.15s;">
+        <div class="stars">★★★★★</div>
+        <div class="testi-quote">"</div>
+        <div class="testi-text">Used Rake Crew for both gardening and a couple of handyman jobs. Incredibly easy — the quote came back the same day, and the work was exactly what I asked for.</div>
+        <div class="testi-author">
+          <div class="testi-avatar">SK</div>
+          <div>
+            <div class="testi-name">Sarah K.</div>
+            <div class="testi-loc">Leeds · Gardening + Handyman</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── SUGGESTION BOX ─── -->
+<div class="suggestion-section">
+  <div class="suggestion-inner reveal">
+    <h3>Got a suggestion?</h3>
+    <p>We're always working to be better. If you have an idea or some feedback, we'd genuinely love to hear it.</p>
+    <div class="suggestion-row">
+      <input type="text" placeholder="Your suggestion or idea...">
+      <button>Send it →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ─── APPRECIATION ─── -->
+<section class="appreciation">
+  <div class="appr-inner reveal">
+    <span class="appr-icon">🌿</span>
+    <div class="appr-title">To every customer — thank you<br>for <em>trusting us with your space</em></div>
+    <div class="appr-text">
+      We know your home is personal. Letting someone into your garden, your property, your space takes trust — and we don't take that lightly.<br><br>
+      Every booking matters to us, not just as a job but as a chance to make your everyday a little better. Whether your garden surprises you for the first time, or your home finally feels right again — that's why Rake Crew exists.
+    </div>
+    <div class="appr-sig">— The <span>Rake Crew</span> team</div>
+  </div>
+</section>
+
+<!-- ─── FOOTER ─── -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div class="footer-logo">
+        <div style="width:32px; height:32px; background:var(--bright); border-radius:7px; display:flex; align-items:center; justify-content:center;">
+          <svg viewBox="0 0 20 20" width="18" fill="none"><path d="M10 2 L10 16 M6 7 L10 2 L14 7 M4 18 L16 18" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        Rake Crew
+      </div>
+      <div class="footer-tagline">"Let your garden surprise you"</div>
+      <div class="footer-desc">Connecting homeowners across the UK with trusted local gardeners, cleaners and handymen. Fast quotes. Real results.</div>
+      <div class="social-links">
+        <a href="#" class="social-btn" title="Instagram">
+          <svg viewBox="0 0 24 24" width="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+        </a>
+        <a href="#" class="social-btn" title="Facebook">
+          <svg viewBox="0 0 24 24" width="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+        </a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Services</h4>
+      <ul>
+        <li><a href="#services">Gardening</a></li>
+        <li><a href="#services">Cleaning</a></li>
+        <li><a href="#services">Handyman</a></li>
+        <li><a href="#quote">Get a quote</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Company</h4>
+      <ul>
+        <li><a href="#">How it works</a></li>
+        <li><a href="#">About Rake Crew</a></li>
+        <li><a href="#">For traders</a></li>
+        <li><a href="#">Contact us</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Info</h4>
+      <ul>
+        <li><a href="#">Referral programme</a></li>
+        <li><a href="#">Seasonal offers</a></li>
+        <li><a href="#">Privacy policy</a></li>
+        <li><a href="#">Terms of use</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-copy">© 2025 Rake Crew Ltd. All rights reserved. All around the UK.</div>
+    <div class="footer-love">Made with <span>care</span> for every garden, home & customer.</div>
+  </div>
+</footer>
+
+<script>
+  // Popup
+  function closePopup() {
+    document.getElementById('popup').style.opacity = '0';
+    document.getElementById('popup').style.pointerEvents = 'none';
+    setTimeout(() => document.getElementById('popup').style.display = 'none', 300);
+    document.getElementById('popup').style.transition = 'opacity 0.3s';
+  }
+
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(el => {
+      if (el.isIntersecting) { el.target.classList.add('visible'); }
+    });
+  }, { threshold: 0.12 });
+  reveals.forEach(r => observer.observe(r));
+
+  // Sticky CTA
+  const heroCta = document.querySelector('.hero-cta-bar');
+  const stickyCta = document.getElementById('stickyCta');
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > window.innerHeight * 0.7) {
+      stickyCta.classList.add('show');
+    } else {
+      stickyCta.classList.remove('show');
+      stickyCta.style.display = '';
+    }
+  });
+
+  // Form submit
+  function handleSubmit() {
+    const btn = document.querySelector('.form-submit');
+    btn.textContent = '✓ Request sent — we\'ll be in touch within 24 hrs';
+    btn.style.background = 'var(--green)';
+    btn.disabled = true;
+  }
+
+  // Suggestion box
+  document.querySelector('.suggestion-row button').addEventListener('click', function() {
+    const input = document.querySelector('.suggestion-row input');
+    if (input.value.trim()) {
+      this.textContent = 'Thank you! ✓';
+      this.style.background = 'var(--green)';
+      input.value = '';
+      input.disabled = true;
+      this.disabled = true;
+    }
+  });
+</script>
+</body>
+</html>
