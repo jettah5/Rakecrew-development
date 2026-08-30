@@ -1,0 +1,58 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Booking {
+  id                String   @id @default(cuid())
+  reference         String?  @unique
+  status            String   @default("PENDING") // PENDING | CONFIRMED | COMPLETED | CANCELLED
+  paymentStatus     String   @default("PENDING") // PENDING | PAID | PARTIALLY_PAID | FAILED | REFUNDED
+
+  service           String
+  serviceLabel      String
+  postcode          String
+  address           String
+  bedrooms          Int      @default(1)
+  bathrooms         Int      @default(1)
+  propertyType      String?
+  propertySize      String?
+  extras            String   @default("[]") // JSON array of extra ids
+  extrasLabel       String   @default("")
+  requirements      String?
+  preferredDate     String
+  preferredTime     String
+
+  customerName      String
+  customerEmail     String
+  customerPhone     String
+
+  totalAmountPence  Int
+  amountPaidPence   Int      @default(0)
+  remainingPence    Int      @default(0)
+  paymentType       String   @default("deposit") // deposit | full
+
+  stripeSessionId   String?  @unique
+  stripePaymentId   String?
+  paidAt            DateTime?
+
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+model QuoteRequest {
+  id          String   @id @default(cuid())
+  name        String
+  email       String
+  phone       String
+  service     String
+  postcode    String
+  address     String
+  description String
+  photoCount  Int      @default(0)
+  createdAt   DateTime @default(now())
+}

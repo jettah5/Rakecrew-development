@@ -1,0 +1,2176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rakecrew — Gardening, Cleaning & Handyman Services UK</title>
+<meta name="description" content="Rakecrew connects you with trusted gardening, cleaning and handyman services across the UK. Request a free quote, confirm your location, and book local pros." />
+<link rel="icon" type="image/png" sizes="32x32" href="web_logo.png">
+<link rel="apple-touch-icon" sizes="180x180" href="web_logo.png">
+<meta name="msapplication-TileImage" content="web_logo.png">
+<meta name="msapplication-TileColor" content="#4fa84f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<style>
+  :root {
+    --dark: #0f2210;
+    --mid: #1a3d1a;
+    --green: #2d6e2d;
+    --bright: #4fa84f;
+    --lime: #8bc34a;
+    --pale: #e8f5e8;
+    --cream: #f7f4ee;
+    --white: #ffffff;
+    --text: #1a1a1a;
+    --muted: #5a6b5a;
+    --gold: #c8a84b;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  /* ─── POPUP ─── */
+  .popup-overlay {
+    position: fixed; inset: 0;
+    background: rgba(10,25,10,0.72);
+    z-index: 9999;
+    display: flex; align-items: center; justify-content: center;
+    padding: 1rem;
+    animation: fadeInOverlay 0.5s ease 1.8s both;
+  }
+  @keyframes fadeInOverlay { from { opacity:0 } to { opacity:1 } }
+
+  .popup {
+    background: var(--white);
+    border-radius: 18px;
+    max-width: 480px;
+    width: 100%;
+    overflow: hidden;
+    position: relative;
+    transform: translateY(30px);
+    animation: popupRise 0.5s cubic-bezier(.16,1,.3,1) 2s both;
+  }
+  @keyframes popupRise { from { transform:translateY(30px); opacity:0 } to { transform:translateY(0); opacity:1 } }
+
+  .popup-img {
+    width: 100%; height: 180px; object-fit: cover;
+    background: linear-gradient(135deg, #1a3d1a 0%, #4fa84f 100%);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 56px;
+    position: relative;
+    overflow: hidden;
+  }
+  .popup-img::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Ccircle cx='30' cy='30' r='4'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+  .popup-season-tag {
+    position: absolute; top: 16px; left: 16px;
+    background: var(--gold); color: #3a2800;
+    padding: 4px 12px; border-radius: 20px;
+    font-size: 11px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase;
+  }
+  .popup-body { padding: 1.75rem 1.75rem 1.5rem; }
+  .popup-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px; font-weight: 700; line-height: 1.3;
+    color: var(--dark); margin-bottom: 10px;
+  }
+  .popup-title span { color: var(--green); }
+  .popup-text { font-size: 14px; color: var(--muted); line-height: 1.65; margin-bottom: 1.25rem; }
+  .popup-btn {
+    display: block; width: 100%;
+    background: var(--dark); color: var(--white);
+    border: none; border-radius: 10px;
+    padding: 14px; font-size: 15px; font-weight: 500;
+    cursor: pointer; text-align: center;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+  .popup-btn:hover { background: var(--green); }
+  .popup-close {
+    position: absolute; top: 12px; right: 14px;
+    background: rgba(255,255,255,0.2); border: none;
+    color: white; width: 28px; height: 28px; border-radius: 50%;
+    font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: background 0.2s;
+  }
+  .popup-close:hover { background: rgba(255,255,255,0.35); }
+  .popup-skip { display: block; text-align: center; margin-top: 10px; font-size: 12px; color: #aaa; cursor: pointer; }
+  .popup-skip:hover { color: var(--muted); }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    padding: 1rem 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+    background: rgba(15,34,16,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(79,168,79,0.15);
+  }
+  .nav-logo { display: flex; align-items: center; gap: 10px; }
+  .nav-logo-icon {
+    width: 36px; height: 36px; background: var(--bright); border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .nav-logo-icon svg { width: 20px; height: 20px; }
+  .nav-brand { font-family: 'Playfair Display', serif; font-size: 18px; color: white; font-weight: 700; }
+  .nav-links { display: flex; align-items: center; gap: 1.5rem; }
+  .nav-links a { color: rgba(255,255,255,0.75); text-decoration: none; font-size: 14px; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--bright); }
+  .nav-cta {
+    background: var(--bright); color: var(--dark);
+    padding: 9px 20px; border-radius: 8px;
+    font-size: 14px; font-weight: 500; text-decoration: none;
+    transition: background 0.2s, transform 0.15s;
+    white-space: nowrap;
+  }
+  .nav-cta:hover { background: var(--lime); transform: translateY(-1px); }
+
+  /* ─── HERO ─── */
+  .hero {
+    min-height: 100vh;
+    background: var(--dark);
+    position: relative;
+    display: flex; flex-direction: column;
+    justify-content: flex-end;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 70% 60% at 20% 50%, rgba(45,110,45,0.45) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 80% at 80% 30%, rgba(15,34,16,0.8) 0%, transparent 70%),
+      linear-gradient(180deg, rgba(15,34,16,0.2) 0%, rgba(15,34,16,0.7) 100%);
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  /* Garden scene SVG background */
+  .hero-scene {
+    position: absolute; inset: 0; z-index: 0;
+    background: linear-gradient(180deg, #1a3d1a 0%, #0f2210 60%, #0a1a0a 100%);
+    pointer-events: none;
+  }
+
+  /* The ugly/clean comparison section */
+  .hero-compare {
+    position: relative; z-index: 2;
+    display: flex; align-items: stretch;
+    height: 100vh;
+    width: 100%;
+  }
+
+  .hero-compare-slider { padding: 0; }
+  .hero-slider-iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+  }
+
+  /* Hero bottom CTA overlay */
+  .hero-cta-bar {
+    position: absolute; bottom: 0; left: 0; right: 0; z-index: 20;
+    background: linear-gradient(0deg, rgba(10,20,10,0.98) 0%, rgba(10,20,10,0.55) 42%, transparent 100%);
+    padding: 3rem 2rem 2.5rem;
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+    pointer-events: none;
+  }
+
+  .hero-cta-bar a,
+  .hero-cta-bar button {
+    pointer-events: auto;
+  }
+
+  .hero-main-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(32px, 5vw, 62px);
+    color: white; font-weight: 900; line-height: 1.1;
+    margin-bottom: 1rem;
+    text-shadow: 0 2px 24px rgba(0,0,0,0.75);
+  }
+  .hero-main-title em {
+    color: #0a0a0a;
+    font-style: normal;
+    -webkit-text-stroke: 0.45px rgba(255,255,255,0.9);
+    text-shadow:
+      0 0 10px rgba(255,255,255,0.9),
+      0 1px 3px rgba(255,255,255,0.55),
+      0 2px 16px rgba(0,0,0,0.4);
+  }
+  .hero-subtitle { font-size: clamp(14px, 1.8vw, 18px); color: rgba(255,255,255,0.88); max-width: 520px; line-height: 1.6; margin-bottom: 1.75rem; text-shadow: 0 1px 14px rgba(0,0,0,0.65); }
+
+  .hero-buttons { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-bottom: 1.5rem; }
+  .btn-primary {
+    background: var(--bright); color: var(--dark);
+    padding: 15px 32px; border-radius: 10px;
+    font-size: 16px; font-weight: 500; text-decoration: none;
+    border: none; cursor: pointer;
+    transition: all 0.2s;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .btn-primary:hover { background: var(--lime); transform: translateY(-2px); }
+  .btn-secondary {
+    background: transparent; color: white;
+    padding: 15px 32px; border-radius: 10px;
+    font-size: 16px; font-weight: 400; text-decoration: none;
+    border: 1.5px solid rgba(255,255,255,0.3); cursor: pointer;
+    transition: all 0.2s;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .btn-secondary:hover { border-color: rgba(255,255,255,0.7); background: rgba(255,255,255,0.07); }
+
+  .hero-trust { display: flex; gap: 1.5rem; flex-wrap: wrap; justify-content: center; }
+  .trust-item { display: flex; align-items: center; gap: 7px; font-size: 13px; color: rgba(255,255,255,0.6); }
+  .trust-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--bright); }
+
+  /* ─── SECTIONS ─── */
+  section { padding: 5rem 2rem; }
+  .container { max-width: 1100px; margin: 0 auto; }
+
+  .section-label {
+    font-size: 12px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--green); margin-bottom: 0.75rem;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 4vw, 44px);
+    font-weight: 700; color: var(--dark); line-height: 1.2;
+    margin-bottom: 1rem;
+  }
+  .section-text { font-size: 16px; color: var(--muted); line-height: 1.75; max-width: 540px; }
+
+  /* ─── HOW IT WORKS ─── */
+  .how-section { background: var(--dark); }
+  .how-section .section-title { color: white; }
+  .how-section .section-label { color: var(--bright); }
+  .how-section .section-text { color: rgba(255,255,255,0.6); }
+
+  .steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; margin-top: 3rem; }
+  .step {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    padding: 2rem;
+    position: relative;
+    transition: background 0.3s;
+  }
+  .step:hover { background: rgba(79,168,79,0.1); }
+  .step:first-child { border-radius: 14px 0 0 14px; }
+  .step:last-child { border-radius: 0 14px 14px 0; }
+  .step-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 56px; font-weight: 900;
+    color: rgba(79,168,79,0.2);
+    line-height: 1; margin-bottom: 1rem;
+  }
+  .step-title { font-size: 18px; font-weight: 500; color: white; margin-bottom: 0.5rem; }
+  .step-text { font-size: 14px; color: rgba(255,255,255,0.55); line-height: 1.65; }
+  .step-arrow {
+    position: absolute; right: -14px; top: 50%;
+    transform: translateY(-50%);
+    color: var(--bright); font-size: 20px; z-index: 2;
+  }
+
+  /* ─── SERVICES ─── */
+  .services-section { background: var(--cream); }
+
+  .services-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-top: 3rem; }
+  .service-card {
+    background: white; border-radius: 16px;
+    overflow: hidden; border: 1px solid rgba(0,0,0,0.06);
+    transition: transform 0.25s, box-shadow 0.25s;
+  }
+  .service-card:hover { transform: translateY(-6px); box-shadow: 0 20px 50px rgba(15,34,16,0.12); }
+  .service-img {
+    height: 200px; position: relative; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .service-img-gardening { background: linear-gradient(135deg, #1a5c1a 0%, #2d8c2d 100%); }
+  .service-img-cleaning { background: linear-gradient(135deg, #1a3d5c 0%, #2d6e8c 100%); }
+  .service-img-handyman { background: linear-gradient(135deg, #3d2a1a 0%, #8c5c2d 100%); }
+  .service-icon { font-size: 64px; position: relative; z-index: 1; }
+  .service-body { padding: 1.5rem; }
+  .service-name { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 700; color: var(--dark); margin-bottom: 0.5rem; }
+  .service-desc { font-size: 14px; color: var(--muted); line-height: 1.65; margin-bottom: 1rem; }
+  .service-audience {
+    display: inline-block; padding: 4px 12px;
+    background: var(--pale); color: var(--green);
+    border-radius: 20px; font-size: 12px; font-weight: 500;
+  }
+
+  /* ─── QUOTE FORM ─── */
+  .quote-section {
+    background: linear-gradient(135deg, var(--dark) 0%, var(--mid) 100%);
+    position: relative; overflow: hidden;
+  }
+  .quote-section::before {
+    content: '';
+    position: absolute; top: -50%; right: -20%;
+    width: 600px; height: 600px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(79,168,79,0.12) 0%, transparent 70%);
+  }
+  .quote-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; }
+  .quote-left .section-title { color: white; }
+  .quote-left .section-label { color: var(--bright); }
+  .quote-left .section-text { color: rgba(255,255,255,0.65); }
+
+  .quote-features { margin-top: 2rem; display: flex; flex-direction: column; gap: 14px; }
+  .q-feat { display: flex; align-items: flex-start; gap: 12px; }
+  .q-feat-icon {
+    width: 36px; height: 36px; border-radius: 8px;
+    background: rgba(79,168,79,0.15); color: var(--bright);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; flex-shrink: 0;
+  }
+  .q-feat-text { font-size: 14px; color: rgba(255,255,255,0.7); line-height: 1.5; }
+  .q-feat-text strong { color: white; font-weight: 500; display: block; margin-bottom: 2px; }
+
+  .quote-form {
+    background: white; border-radius: 18px;
+    padding: 2rem; position: relative; z-index: 1;
+  }
+  .form-title { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; color: var(--dark); margin-bottom: 1.5rem; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  .form-group { margin-bottom: 12px; }
+  .form-group label { display: block; font-size: 12px; font-weight: 500; color: var(--muted); margin-bottom: 5px; letter-spacing: 0.03em; text-transform: uppercase; }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%; padding: 11px 14px;
+    border: 1.5px solid #e0e8e0; border-radius: 9px;
+    font-family: 'DM Sans', sans-serif; font-size: 14px; color: var(--text);
+    background: #fafcfa; outline: none;
+    transition: border-color 0.2s;
+    -webkit-appearance: none;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--bright); background: white; }
+  .form-group textarea { resize: none; height: 80px; }
+  .form-submit {
+    width: 100%; background: var(--dark); color: white;
+    border: none; border-radius: 10px; padding: 14px;
+    font-family: 'DM Sans', sans-serif; font-size: 16px; font-weight: 500;
+    cursor: pointer; transition: background 0.2s, transform 0.15s;
+  }
+  .form-submit:hover { background: var(--green); transform: translateY(-1px); }
+  .form-note { font-size: 11px; color: #aaa; text-align: center; margin-top: 8px; }
+
+  /* ─── OFFERS STRIP ─── */
+  .offers-strip {
+    background: var(--bright); padding: 1.25rem 2rem;
+    display: flex; align-items: center; justify-content: center;
+    gap: 2rem; flex-wrap: wrap;
+  }
+  .offer-item { display: flex; align-items: center; gap: 10px; }
+  .offer-icon { font-size: 20px; }
+  .offer-text { font-size: 14px; color: var(--dark); font-weight: 500; }
+  .offer-separator { color: rgba(15,34,16,0.3); font-size: 20px; }
+
+  /* ─── REFERRAL ─── */
+  .referral-section { background: var(--cream); }
+  .referral-card {
+    background: var(--dark); border-radius: 20px;
+    padding: 3rem; display: flex; align-items: center; gap: 3rem;
+    position: relative; overflow: hidden;
+  }
+  .referral-card::before {
+    content: '';
+    position: absolute; right: -100px; top: -100px;
+    width: 350px; height: 350px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(79,168,79,0.15) 0%, transparent 70%);
+  }
+  .referral-big { font-family: 'Playfair Display', serif; font-size: 72px; font-weight: 900; color: var(--bright); line-height: 1; flex-shrink: 0; }
+  .referral-text .section-title { color: white; font-size: 28px; }
+  .referral-text p { color: rgba(255,255,255,0.65); font-size: 15px; line-height: 1.65; margin-top: 8px; }
+  .referral-cta { margin-top: 1.25rem; display: inline-block; }
+
+  /* ─── GUARANTEE ─── */
+  .guarantees { background: white; }
+  .guarantee-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; margin-top: 3rem; }
+  .g-card {
+    text-align: center; padding: 1.75rem 1.25rem;
+    border: 1px solid #e8f0e8; border-radius: 14px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .g-card:hover { border-color: var(--bright); box-shadow: 0 8px 30px rgba(45,110,45,0.08); }
+  .g-icon { font-size: 36px; margin-bottom: 0.75rem; display: block; }
+  .g-title { font-size: 15px; font-weight: 500; color: var(--dark); margin-bottom: 0.4rem; }
+  .g-text { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+  /* ─── TESTIMONIALS ─── */
+  .testi-section { background: var(--cream); }
+  .testi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-top: 3rem; }
+  .testi-card {
+    background: white; border-radius: 14px; padding: 1.5rem;
+    border: 1px solid rgba(0,0,0,0.06);
+    position: relative;
+  }
+  .testi-quote { font-size: 40px; color: var(--pale); line-height: 1; margin-bottom: 0.5rem; font-family: Georgia, serif; }
+  .testi-text { font-size: 14px; color: var(--muted); line-height: 1.7; margin-bottom: 1rem; }
+  .testi-author { display: flex; align-items: center; gap: 10px; }
+  .testi-avatar {
+    width: 38px; height: 38px; border-radius: 50%;
+    background: var(--pale); color: var(--green);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 500; font-size: 14px;
+  }
+  .testi-name { font-size: 13px; font-weight: 500; color: var(--dark); }
+  .testi-loc { font-size: 12px; color: #aaa; }
+  .stars { color: var(--gold); font-size: 13px; margin-bottom: 8px; }
+
+  /* ─── FOOTER ─── */
+  footer {
+    background: var(--dark); color: white;
+    padding: 4rem 2rem 2rem;
+  }
+  .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 3rem; max-width: 1100px; margin: 0 auto 3rem; }
+  .footer-brand { }
+  .footer-logo { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 700; color: white; margin-bottom: 0.75rem; display: flex; align-items: center; gap: 10px; }
+  .footer-tagline { font-size: 13px; color: rgba(255,255,255,0.5); font-style: italic; margin-bottom: 1rem; }
+  .footer-desc { font-size: 13px; color: rgba(255,255,255,0.5); line-height: 1.7; }
+  .footer-col h4 { font-size: 13px; font-weight: 500; color: rgba(255,255,255,0.5); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 1rem; }
+  .footer-col ul { list-style: none; }
+  .footer-col ul li { margin-bottom: 8px; }
+  .footer-col ul li a { font-size: 14px; color: rgba(255,255,255,0.7); text-decoration: none; transition: color 0.2s; }
+  .footer-col ul li a:hover { color: var(--bright); }
+  .social-links { display: flex; gap: 10px; margin-top: 1rem; }
+  .social-btn {
+    width: 36px; height: 36px; border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.15);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; text-decoration: none;
+    transition: border-color 0.2s, background 0.2s;
+    color: white;
+  }
+  .social-btn:hover { border-color: var(--bright); background: rgba(79,168,79,0.15); }
+  .footer-bottom {
+    max-width: 1100px; margin: 0 auto;
+    padding-top: 2rem; border-top: 1px solid rgba(255,255,255,0.08);
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 1rem;
+  }
+  .footer-copy { font-size: 13px; color: rgba(255,255,255,0.4); }
+  .footer-love { font-size: 13px; color: rgba(255,255,255,0.4); font-style: italic; }
+  .footer-love span { color: var(--bright); }
+
+  /* ─── SUGGESTION BOX ─── */
+  .suggestion-section { background: white; padding: 3rem 2rem; text-align: center; border-top: 1px solid #e8f0e8; }
+  .suggestion-inner { max-width: 500px; margin: 0 auto; }
+  .suggestion-inner h3 { font-family: 'Playfair Display', serif; font-size: 22px; color: var(--dark); margin-bottom: 0.5rem; }
+  .suggestion-inner p { font-size: 14px; color: var(--muted); margin-bottom: 1.25rem; }
+  .suggestion-row { display: flex; gap: 8px; }
+  .suggestion-row input {
+    flex: 1; padding: 11px 14px; border: 1.5px solid #e0e8e0; border-radius: 9px;
+    font-family: 'DM Sans', sans-serif; font-size: 14px; outline: none;
+    transition: border-color 0.2s;
+  }
+  .suggestion-row input:focus { border-color: var(--bright); }
+  .suggestion-row button {
+    padding: 11px 20px; background: var(--dark); color: white;
+    border: none; border-radius: 9px; font-family: 'DM Sans', sans-serif;
+    font-size: 14px; font-weight: 500; cursor: pointer;
+    transition: background 0.2s;
+  }
+  .suggestion-row button:hover { background: var(--green); }
+
+  /* ─── APPRECIATION SECTION ─── */
+  .appreciation {
+    background: var(--dark);
+    padding: 5rem 2rem;
+    text-align: center;
+    position: relative; overflow: hidden;
+  }
+  .appreciation::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 80% 50% at 50% 50%, rgba(79,168,79,0.08) 0%, transparent 70%);
+  }
+  .appr-inner { max-width: 640px; margin: 0 auto; position: relative; z-index: 1; }
+  .appr-icon { font-size: 40px; margin-bottom: 1.25rem; display: block; }
+  .appr-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(22px, 3vw, 34px); font-weight: 700;
+    color: white; margin-bottom: 1rem; line-height: 1.3;
+  }
+  .appr-title em { color: var(--bright); font-style: normal; }
+  .appr-text { font-size: 15px; color: rgba(255,255,255,0.6); line-height: 1.8; margin-bottom: 1.5rem; }
+  .appr-sig {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px; color: rgba(255,255,255,0.4); font-style: italic;
+  }
+  .appr-sig span { color: var(--bright); }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 768px) {
+    nav { padding: 0.875rem 1rem; }
+    .nav-links { display: none; }
+    .steps-grid { grid-template-columns: 1fr; gap: 1px; }
+    .step:first-child { border-radius: 14px 14px 0 0; }
+    .step:last-child { border-radius: 0 0 14px 14px; }
+    .step-arrow { display: none; }
+    .services-grid { grid-template-columns: 1fr; }
+    .quote-grid { grid-template-columns: 1fr; gap: 2rem; }
+    .form-row { grid-template-columns: 1fr; }
+    .guarantee-grid { grid-template-columns: repeat(2, 1fr); }
+    .testi-grid { grid-template-columns: 1fr; }
+    .referral-card { flex-direction: column; gap: 1.5rem; padding: 2rem; }
+    .footer-grid { grid-template-columns: 1fr 1fr; gap: 2rem; }
+  }
+
+  /* ─── SCROLL ANIMATIONS ─── */
+  .reveal {
+    opacity: 0; transform: translateY(28px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* sticky CTA bar */
+  .sticky-cta {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+    background: var(--dark); border-top: 2px solid var(--bright);
+    padding: 0.75rem 2rem;
+    display: none; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 8px;
+    transform: translateY(100%);
+    transition: transform 0.3s ease;
+  }
+  .sticky-cta.show { transform: translateY(0); display: flex; }
+  .sticky-text { font-size: 14px; color: white; }
+  .sticky-text strong { color: var(--bright); }
+
+  /* ─── LIVE BOOKING + MAP (integrated) ─── */
+  .quote-grid.booking-wide { grid-template-columns: 1fr minmax(0, 1.35fr); align-items: start; }
+  @media (max-width: 992px) { .quote-grid.booking-wide { grid-template-columns: 1fr; } }
+  .booking-panel { padding: 2rem; }
+  .booking-lead { font-size: 14px; color: var(--muted); margin-bottom: 1rem; line-height: 1.65; }
+  .booking-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; align-items: start; margin-top: 0.5rem; }
+  @media (max-width: 900px) { .booking-grid { grid-template-columns: 1fr; } }
+  .booking-steps { min-width: 0; }
+  .booking-map-wrap { min-width: 0; }
+  #map {
+    height: 380px; border-radius: 12px; overflow: hidden;
+    border: 1.5px solid #e0e8e0; background: #dfe8df;
+    position: relative; z-index: 1;
+  }
+  .leaflet-container { z-index: 1 !important; }
+  .leaflet-control-container { z-index: 2 !important; }
+  .stepper { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 12px; color: var(--muted); font-weight: 600; font-size: 13px; }
+  .badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 26px; height: 26px; border-radius: 50%; border: 1px solid #e0e8e0;
+    background: #f4f6f4; color: var(--dark); font-size: 12px; font-weight: 700;
+  }
+  .badge.active { background: var(--bright); color: var(--dark); border-color: var(--bright); }
+  .booking-field { margin-bottom: 14px; }
+  .booking-field label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; letter-spacing: 0.03em; text-transform: uppercase; }
+  .booking-field input[type="text"], .booking-field input[type="tel"], .booking-field input[type="email"], .booking-field select, .booking-field textarea {
+    width: 100%; padding: 11px 14px; border: 1.5px solid #e0e8e0; border-radius: 9px;
+    font-family: 'DM Sans', sans-serif; font-size: 14px; color: var(--text); background: #fafcfa;
+    transition: border-color 0.2s;
+  }
+  .booking-field textarea { resize: vertical; min-height: 90px; }
+  .booking-field input:focus, .booking-field select:focus, .booking-field textarea:focus {
+    outline: none; border-color: var(--bright); background: #fff;
+  }
+  .btn-outline {
+    background: transparent; color: var(--dark);
+    padding: 11px 18px; border-radius: 10px; border: 1.5px solid #e0e8e0;
+    font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500; cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .btn-outline:hover { border-color: var(--bright); background: rgba(79,168,79,0.06); }
+  .photo-buttons { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
+  .photo-preview-container { display: flex; gap: 10px; margin-top: 12px; justify-content: center; flex-wrap: wrap; min-height: 50px; }
+  .photo-preview-item { position: relative; width: 76px; height: 76px; border-radius: 10px; overflow: hidden; border: 2px solid rgba(79,168,79,0.35); }
+  .photo-preview-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .photo-remove-btn {
+    position: absolute; top: -5px; right: -5px; width: 20px; height: 20px; background: #e74c3c;
+    border: 2px solid #fff; border-radius: 50%; color: #fff; font-size: 11px; font-weight: 700;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+  }
+  .postcode-form { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: stretch; }
+  .error { color: #c0392b; font-weight: 600; display: none; font-size: 13px; }
+  .hidden { display: none !important; }
+  .fade { opacity: 0; transform: translateY(6px); transition: opacity 0.25s ease, transform 0.25s ease; }
+  .fade.show { opacity: 1; transform: none; }
+  #spinner { display: flex; opacity: 0; transition: opacity 0.2s ease; justify-content: center; padding: 10px 0; }
+  #spinner.show { opacity: 1; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  #spinner svg { animation: spin 1s linear infinite; }
+  .map-foot { font-size: 13px; color: var(--muted); margin-top: 10px; line-height: 1.45; display: flex; gap: 8px; align-items: flex-start; }
+  .location-details { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+  .coord-group { padding: 10px 14px; background: #f4faf4; border: 1px solid #e0e8e0; border-radius: 10px; text-align: center; min-width: 110px; }
+  .coord-label { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; }
+  .coord-value { font-family: ui-monospace, monospace; font-size: 12px; color: var(--dark); }
+  .address-section { background: #f8fcf8; border: 1px solid #e8f0e8; border-radius: 14px; padding: 18px; max-width: 520px; margin: 0 auto; }
+  .address-label { font-size: 12px; font-weight: 700; color: var(--green); text-align: center; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.06em; }
+  .address-content { font-size: 14px; color: var(--text); line-height: 1.6; text-align: center; }
+  .address-main { font-weight: 700; margin-bottom: 8px; }
+  .address-secondary { color: var(--muted); font-size: 13px; margin-bottom: 6px; }
+  .address-country { font-size: 12px; font-weight: 600; color: var(--green); text-transform: uppercase; }
+  .success-message {
+    margin-top: 16px; padding: 20px; border-radius: 14px; text-align: center;
+    background: linear-gradient(135deg, rgba(79,168,79,0.12), rgba(45,110,140,0.06));
+    border: 1px solid rgba(79,168,79,0.28);
+  }
+  .success-message h3 { font-family: 'Playfair Display', serif; color: var(--dark); margin: 0 0 10px; font-size: 1.25rem; }
+  .success-message p { color: var(--muted); margin: 0 0 10px; font-size: 14px; line-height: 1.6; }
+  .field-row-names { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 560px) { .field-row-names { grid-template-columns: 1fr; } }
+  .field-checkbox-row { display: flex; flex-direction: row; align-items: flex-start; gap: 10px; }
+  .field-checkbox-row input { margin-top: 3px; width: auto; accent-color: var(--bright); }
+  .field-checkbox-row label { margin: 0; font-weight: 500; text-transform: none; letter-spacing: 0; font-size: 13px; line-height: 1.45; color: var(--muted); }
+  #detailsCard { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid #e8f0e8; }
+  .leaflet-marker-icon.bounce { animation: bouncePin 0.45s ease; }
+  @keyframes bouncePin { 0% { transform: translateY(-16px); } 60% { transform: translateY(4px); } 100% { transform: translateY(0); } }
+  .leaflet-marker-icon.pulse { animation: pulsePin 1s ease-out 1; border-radius: 50%; }
+  @keyframes pulsePin { 0% { box-shadow: 0 0 0 0 rgba(45,110,140,0.5); } 70% { box-shadow: 0 0 0 12px rgba(45,110,140,0); } 100% { box-shadow: 0 0 0 0 rgba(45,110,140,0); } }
+  .shake { animation: shake 0.28s ease; }
+  @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+  .footer-contact { max-width: 1100px; margin: 0 auto 2rem; padding: 0 1rem; }
+  .footer-contact a { color: rgba(255,255,255,0.85); text-decoration: none; display: inline-flex; align-items: center; gap: 8px; margin-right: 1.5rem; font-size: 14px; }
+  .footer-contact a:hover { color: var(--bright); }
+  .footer-contact img { width: 24px; height: 24px; border-radius: 6px; }
+</style>
+</head>
+<body>
+
+<!-- ─── POPUP ─── -->
+<div class="popup-overlay" id="popup">
+  <div class="popup">
+    <div class="popup-img">
+      <div class="popup-season-tag">☀️ Summer 2025</div>
+      <button class="popup-close" onclick="closePopup()">✕</button>
+      <svg viewBox="0 0 120 80" width="220" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- sun -->
+        <circle cx="60" cy="20" r="10" fill="#FFD54F" opacity="0.9"/>
+        <line x1="60" y1="4" x2="60" y2="0" stroke="#FFD54F" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="60" y1="40" x2="60" y2="36" stroke="#FFD54F" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="44" y1="20" x2="40" y2="20" stroke="#FFD54F" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="80" y1="20" x2="76" y2="20" stroke="#FFD54F" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="49" y1="9" x2="46" y2="6" stroke="#FFD54F" stroke-width="2" stroke-linecap="round"/>
+        <line x1="74" y1="9" x2="77" y2="6" stroke="#FFD54F" stroke-width="2" stroke-linecap="round"/>
+        <!-- lawn -->
+        <rect x="0" y="60" width="120" height="20" fill="#2d6e2d" opacity="0.8"/>
+        <!-- trees -->
+        <ellipse cx="25" cy="52" rx="12" ry="14" fill="#4fa84f" opacity="0.9"/>
+        <rect x="23" y="60" width="4" height="8" fill="#5c3a1a"/>
+        <ellipse cx="95" cy="50" rx="10" ry="12" fill="#3d8c3d" opacity="0.9"/>
+        <rect x="93" y="58" width="4" height="8" fill="#5c3a1a"/>
+        <!-- path -->
+        <ellipse cx="60" cy="70" rx="14" ry="4" fill="#c8a84b" opacity="0.6"/>
+      </svg>
+    </div>
+    <div class="popup-body">
+      <div class="popup-title">Now is the time to book your <span>Summer Lawn Trim</span> 🌿</div>
+      <div class="popup-text">Your garden has enormous potential — don't let another season slip by. Book this week and see the transformation for yourself. Free quote, confirmed within 24 hours.</div>
+      <a href="#quote" class="popup-btn" onclick="closePopup()">Get My Free Summer Quote →</a>
+      <span class="popup-skip" onclick="closePopup()">Maybe later</span>
+    </div>
+  </div>
+</div>
+
+<!-- ─── NAV ─── -->
+<nav>
+  <a href="#" class="nav-logo" style="text-decoration:none;color:inherit">
+    <div class="nav-logo-icon" style="padding:0;overflow:hidden;background:#fff">
+      <img src="web_logo.png" alt="" width="36" height="36" style="width:36px;height:36px;object-fit:contain;display:block" />
+    </div>
+    <span class="nav-brand">Rakecrew</span>
+  </a>
+  <div class="nav-links">
+    <a href="#services">Services</a>
+    <a href="#how">How It Works</a>
+    <a href="#offers">Offers</a>
+    <a href="#quote">Get a quote</a>
+    <a href="#contact" id="contactUsBtn">Contact</a>
+  </div>
+  <a href="#quote" class="nav-cta">Free Quote →</a>
+</nav>
+
+<!-- ─── STICKY CTA ─── -->
+<div class="sticky-cta" id="stickyCta">
+  <div class="sticky-text">Ready to transform your space? <strong>Free quote — confirmed in 24 hours.</strong></div>
+  <a href="#quote" class="btn-primary" style="padding: 10px 22px; font-size: 14px;">Get a Free Quote →</a>
+</div>
+
+<!-- ─── HERO ─── -->
+<section style="padding:0;" id="hero">
+  <div class="hero">
+    <div class="hero-scene"></div>
+    <div class="hero-bg"></div>
+
+    <!-- Interactive before/after (rakecrew_slider_v5) -->
+    <div class="hero-compare hero-compare-slider">
+      <iframe class="hero-slider-iframe" src="rakecrew_slider_v5.html?hero=1" title="Drag to compare before and after Rakecrew garden transformation" loading="eager"></iframe>
+    </div>
+
+    <!-- Hero CTA overlay -->
+    <div class="hero-cta-bar">
+      <div class="hero-main-title">Your garden has <em>potential</em>.<br>Let us reveal it.</div>
+      <div class="hero-subtitle">Gardening, cleaning & handyman services across the UK — booked in minutes, transformed in a day.</div>
+      <div class="hero-buttons">
+        <a href="#quote" class="btn-primary">Get a Free Quote →</a>
+        <a href="#how" class="btn-secondary">See How It Works</a>
+      </div>
+      <div class="hero-trust">
+        <div class="trust-item"><div class="trust-dot"></div>Free quotation</div>
+        <div class="trust-item"><div class="trust-dot"></div>Confirmed within 24 hrs</div>
+        <div class="trust-item"><div class="trust-dot"></div>Local UK traders</div>
+        <div class="trust-item"><div class="trust-dot"></div>All areas covered</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── OFFERS STRIP ─── -->
+<div class="offers-strip" id="offers">
+  <div class="offer-item"><span class="offer-icon">🌿</span><span class="offer-text">Summer trim special — on now</span></div>
+  <div class="offer-separator">·</div>
+  <div class="offer-item"><span class="offer-icon">🎁</span><span class="offer-text">Refer a friend — get 10% off</span></div>
+  <div class="offer-separator">·</div>
+  <div class="offer-item"><span class="offer-icon">⚡</span><span class="offer-text">Seasonal offer every 2 months — SMS reminders on</span></div>
+  <div class="offer-separator">·</div>
+  <div class="offer-item"><span class="offer-icon">📋</span><span class="offer-text">Free quote before every job</span></div>
+</div>
+
+<!-- ─── HOW IT WORKS ─── -->
+<section class="how-section" id="how">
+  <div class="container">
+    <div style="max-width:540px;" class="reveal">
+      <div class="section-label">Simple process</div>
+      <div class="section-title">From request to transformation in 3 steps</div>
+      <div class="section-text">We connect you with trusted local professionals. You get a free quote, confirm the booking, and watch your space come alive.</div>
+    </div>
+    <div class="steps-grid reveal" style="transition-delay:0.1s;">
+      <div class="step">
+        <div class="step-num">01</div>
+        <div class="step-title">Request a free quote</div>
+        <div class="step-text">Fill in the form below. Tell us what you need — we'll match you with the right local trader and send a quote within 24 hours. No obligation, ever.</div>
+        <div class="step-arrow">→</div>
+      </div>
+      <div class="step">
+        <div class="step-num">02</div>
+        <div class="step-title">Confirm your booking</div>
+        <div class="step-text">Happy with the quote? We lock in a date that suits you. You'll receive a booking confirmation by SMS or email. Clear, simple, no surprises.</div>
+        <div class="step-arrow">→</div>
+      </div>
+      <div class="step">
+        <div class="step-num">03</div>
+        <div class="step-title">Watch the transformation</div>
+        <div class="step-text">Your local trader arrives on time and gets to work. We ask that you supervise during the job so everything is done exactly to your liking.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── SERVICES ─── -->
+<section class="services-section" id="services">
+  <div class="container">
+    <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:1rem; margin-bottom:0;" class="reveal">
+      <div>
+        <div class="section-label">What we do</div>
+        <div class="section-title">Three services.<br>One trusted crew.</div>
+      </div>
+      <a href="#quote" class="btn-primary" style="background:var(--dark); color:white;">Book Any Service →</a>
+    </div>
+    <div class="services-grid">
+      <div class="service-card reveal" style="transition-delay:0.05s;">
+        <div class="service-img service-img-gardening">
+          <svg viewBox="0 0 80 80" width="100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="40" cy="35" rx="22" ry="26" fill="rgba(255,255,255,0.15)"/>
+            <ellipse cx="40" cy="30" rx="16" ry="20" fill="rgba(255,255,255,0.2)"/>
+            <rect x="37" y="50" width="6" height="20" rx="3" fill="rgba(255,255,255,0.3)"/>
+            <ellipse cx="25" cy="38" rx="12" ry="16" fill="rgba(255,255,255,0.1)"/>
+            <ellipse cx="55" cy="36" rx="12" ry="16" fill="rgba(255,255,255,0.1)"/>
+          </svg>
+        </div>
+        <div class="service-body">
+          <div class="service-name">Gardening</div>
+          <div class="service-desc">From wild and overgrown to shaped and flourishing. Lawn mowing, hedge trimming, weeding, planting and full garden transformations.</div>
+          <span class="service-audience">Ideal for busy people & retirees · Ages 20–80</span>
+        </div>
+      </div>
+      <div class="service-card reveal" style="transition-delay:0.1s;">
+        <div class="service-img service-img-cleaning">
+          <svg viewBox="0 0 80 80" width="100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="25" y="20" width="30" height="40" rx="6" fill="rgba(255,255,255,0.15)"/>
+            <path d="M32 35 L48 35 M32 42 L44 42 M32 28 L48 28" stroke="rgba(255,255,255,0.5)" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="52" cy="52" r="12" fill="rgba(255,255,255,0.12)"/>
+            <path d="M47 52 L51 56 L57 48" stroke="rgba(255,255,255,0.6)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="service-body">
+          <div class="service-name">Cleaning</div>
+          <div class="service-desc">Deep cleans, end-of-tenancy cleans, and regular housekeeping. Leave your property spotless and your deposit safe.</div>
+          <span class="service-audience">End-of-tenancy specialists · All property types</span>
+        </div>
+      </div>
+      <div class="service-card reveal" style="transition-delay:0.15s;">
+        <div class="service-img service-img-handyman">
+          <svg viewBox="0 0 80 80" width="100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M25 55 L45 35 M50 20 L60 30 L55 35 L45 35 L35 45 L30 55 L25 55 L25 50 L35 40" stroke="rgba(255,255,255,0.5)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="52" cy="28" r="8" fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.4)" stroke-width="2"/>
+          </svg>
+        </div>
+        <div class="service-body">
+          <div class="service-name">Handyman</div>
+          <div class="service-desc">Small repairs, flat-pack assembly, fixture installations and general household fixes. Local, reliable and fairly priced.</div>
+          <span class="service-audience">Any property · All types of jobs</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── GUARANTEES ─── -->
+<section class="guarantees" id="guarantees">
+  <div class="container">
+    <div style="text-align:center;" class="reveal">
+      <div class="section-label">Why choose us</div>
+      <div class="section-title" style="max-width:500px; margin:0 auto 0.5rem;">Built on values you can count on</div>
+    </div>
+    <div class="guarantee-grid">
+      <div class="g-card reveal" style="transition-delay:0.05s;">
+        <span class="g-icon">⚡</span>
+        <div class="g-title">24-Hour Response</div>
+        <div class="g-text">Every quote request is responded to within 24 hours — no chasing required.</div>
+      </div>
+      <div class="g-card reveal" style="transition-delay:0.1s;">
+        <span class="g-icon">📍</span>
+        <div class="g-title">Truly Local</div>
+        <div class="g-text">All traders are local to your area — they know your neighbourhood and take pride in it.</div>
+      </div>
+      <div class="g-card reveal" style="transition-delay:0.15s;">
+        <span class="g-icon">💷</span>
+        <div class="g-title">Price to Match Quality</div>
+        <div class="g-text">Fair, transparent pricing. Your free quote is agreed before any work begins — no hidden fees.</div>
+      </div>
+      <div class="g-card reveal" style="transition-delay:0.2s;">
+        <span class="g-icon">🤝</span>
+        <div class="g-title">Easy to Work With</div>
+        <div class="g-text">We keep it simple: clear communication, flexible scheduling, and friendly service every time.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── QUOTE / BOOKING ─── -->
+<section class="quote-section" id="quote">
+  <div class="container">
+    <div class="quote-grid booking-wide">
+      <div class="quote-left reveal">
+        <div class="section-label">Free quotation</div>
+        <div class="section-title" style="color:white;">Get your free quote today</div>
+        <div class="section-text">No pressure, no commitment. Tell us what you need, confirm your location on the map, and we'll be in touch within 24 hours with a fair quote.</div>
+        <div class="quote-features">
+          <div class="q-feat">
+            <div class="q-feat-icon">✓</div>
+            <div class="q-feat-text">
+              <strong>Zero obligation</strong>
+              Request a quote, no strings attached. Decide after you've seen the price.
+            </div>
+          </div>
+          <div class="q-feat">
+            <div class="q-feat-icon">📱</div>
+            <div class="q-feat-text">
+              <strong>SMS & email confirmation</strong>
+              Booking details sent once you're happy to proceed.
+            </div>
+          </div>
+          <div class="q-feat">
+            <div class="q-feat-icon">🌿</div>
+            <div class="q-feat-text">
+              <strong>Seasonal reminder service</strong>
+              Opt in for SMS when seasonal offers go live — about every two months.
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="quote-form booking-panel reveal" id="check" style="transition-delay:0.15s;">
+        <div class="form-title">Request your free quote</div>
+        <p class="booking-lead">Choose your service, describe the job, confirm your location on the map, then send your details.</p>
+        <div class="booking-grid">
+          <div class="booking-steps">
+            <div class="stepper"><span class="badge active" id="stepBadge1">1</span> <span id="stepLabel">Step 1 of 2</span></div>
+            <form id="postcodeForm" novalidate>
+              <div class="booking-field">
+                <label for="service">Service</label>
+                <select id="service" name="service">
+                  <option value="">Select a category</option>
+                  <option value="gardening">Gardening</option>
+                  <option value="handyman">Handyman</option>
+                  <option value="cleaning">Cleaning</option>
+                  <option value="multiple">Multiple services</option>
+                </select>
+              </div>
+              <div class="booking-field" id="descField" style="display:none">
+                <label for="description">Describe your request</label>
+                <textarea id="description" name="description" rows="3" placeholder="A sentence or two is fine — size of garden, type of clean, what needs fixing…"></textarea>
+                <div id="descError" class="error">Please provide at least 20 characters.</div>
+                <button type="button" id="descNextBtn" class="btn-primary" style="margin-top:10px;display:none;width:100%">Next</button>
+              </div>
+              <div class="booking-field" id="photoQField" style="display:none">
+                <label style="text-align:center">Attach photos?</label>
+                <div class="photo-buttons">
+                  <button type="button" id="photoYes" class="btn-outline">Yes, I have photos</button>
+                  <button type="button" id="photoNo" class="btn-outline">No, skip photos</button>
+                </div>
+                <p style="text-align:center;font-size:12px;color:var(--muted);margin-top:10px">Photos help us quote faster and more accurately.</p>
+                <div style="text-align:center;margin-top:12px">
+                  <button type="button" id="backToDesc" class="btn-outline">← Back</button>
+                </div>
+              </div>
+              <div class="booking-field" id="photosField" style="display:none">
+                <label for="photos">Photos (max 3)</label>
+                <input id="photos" name="photos" type="file" accept="image/*" multiple form="detailsForm" />
+                <div id="photoPreview" class="photo-preview-container"></div>
+                <div id="photoError" class="error" style="text-align:center">Please attach at least one photo.</div>
+                <div id="photoLimitError" class="error" style="text-align:center">Maximum 3 photos.</div>
+                <div style="display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap">
+                  <button type="button" id="continueBtn" class="btn-primary">Continue</button>
+                  <button type="button" id="backToPhotoQ" class="btn-outline">Back</button>
+                </div>
+              </div>
+              <div class="booking-field" id="postcodeField" style="display:none">
+                <label for="postcode">Your UK postcode</label>
+                <div class="postcode-form">
+                  <input id="postcode" name="postcode" type="text" inputmode="text" placeholder="e.g. SW1A 1AA" autocomplete="postal-code" aria-describedby="pcError" />
+                  <button class="btn-primary" type="submit" style="white-space:nowrap">Find</button>
+                </div>
+                <div id="pcError" class="error" style="text-align:center">Please enter a valid UK postcode.</div>
+                <div class="booking-field" style="margin-top:14px">
+                  <label for="pinPostcode">Pin postcode (live)</label>
+                  <input id="pinPostcode" type="text" placeholder="Updates when you move the pin" />
+                </div>
+              </div>
+              <div id="locationInfo" style="display:none;margin-top:16px;text-align:center">
+                <div class="location-details">
+                  <div class="coord-group"><span class="coord-label">Latitude</span><span class="coord-value" id="latVal"></span></div>
+                  <div class="coord-group"><span class="coord-label">Longitude</span><span class="coord-value" id="lngVal"></span></div>
+                </div>
+                <div class="address-section">
+                  <div class="address-label">Full address</div>
+                  <div class="address-content" id="fullAddress"></div>
+                </div>
+                <div style="display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap">
+                  <button type="button" id="backToPhotoQ2" class="btn-outline">Back</button>
+                  <button type="button" id="nextToDetails" class="btn-primary">Next</button>
+                </div>
+              </div>
+            </form>
+            <div class="map-foot"><span>🗺️</span><span>Drag the pin to fine-tune. We'll use this for your quote.</span></div>
+            <div id="spinner"><svg width="28" height="28" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" stroke="#4fa84f" stroke-width="4" fill="none" opacity="0.3"/><path d="M16 2 a14 14 0 0 1 0 28" stroke="#2d6e8c" stroke-width="4" fill="none"/></svg></div>
+          </div>
+          <div class="booking-map-wrap">
+            <label style="font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.03em;margin-bottom:6px;display:block">Your location</label>
+            <div id="map" role="region" aria-label="Service area map"></div>
+          </div>
+        </div>
+
+        <div class="fade hidden" id="detailsCard">
+          <div class="stepper"><span class="badge" id="stepBadge2">2</span> <span>Your details</span></div>
+          <form id="detailsForm" action="https://formsubmit.co/sales@rakecrew.com" method="POST" enctype="multipart/form-data" target="fsFrame" novalidate>
+            <input type="hidden" name="service" id="hiddenService" />
+            <input type="hidden" name="description" id="hiddenDescription" />
+            <input type="hidden" name="postcode" id="hiddenPostcode" />
+            <input type="hidden" name="latitude" id="hiddenLatitude" />
+            <input type="hidden" name="longitude" id="hiddenLongitude" />
+            <input type="hidden" name="address" id="hiddenAddress" />
+            <input type="hidden" name="_subject" value="New Service Request from Rakecrew Website" />
+            <input type="hidden" name="_captcha" value="false" />
+            <input type="hidden" name="_template" value="box" />
+            <input type="hidden" name="name" id="hiddenFullName" value="" />
+            <div class="field-row-names">
+              <div class="booking-field" style="margin-bottom:0">
+                <label for="userFirstName">First name</label>
+                <input id="userFirstName" name="first_name" type="text" autocomplete="given-name" required />
+                <div id="firstNameErr" class="error">Required.</div>
+              </div>
+              <div class="booking-field" style="margin-bottom:0">
+                <label for="userLastName">Last name</label>
+                <input id="userLastName" name="last_name" type="text" autocomplete="family-name" required />
+                <div id="lastNameErr" class="error">Required.</div>
+              </div>
+            </div>
+            <div class="booking-field">
+              <label for="userPhone">Phone</label>
+              <input id="userPhone" name="phone" type="tel" placeholder="e.g. 07123 456789" required />
+              <div id="phoneErr" class="error">Valid UK mobile required (10 digits from 07).</div>
+            </div>
+            <div class="booking-field">
+              <label for="userEmail">Email (optional)</label>
+              <input id="userEmail" name="email" type="email" placeholder="you@example.com" autocomplete="email" />
+              <div id="emailErr" class="error">Invalid email.</div>
+            </div>
+            <div class="booking-field field-checkbox-row">
+              <input type="checkbox" id="seasonalReminders" name="seasonal_offer_sms_opt_in" value="yes" />
+              <label for="seasonalReminders">SMS me when seasonal offers go live (about every two months).</label>
+            </div>
+            <p class="form-note" style="margin-bottom:10px">We respond within 24 hours · No obligation · Your details stay private</p>
+            <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+              <button type="button" id="backToMap" class="btn-outline">Back</button>
+              <button type="submit" class="form-submit" id="submitDetails" style="width:auto;padding-left:28px;padding-right:28px">Send quote request</button>
+            </div>
+            <div id="submitMsg" style="text-align:center;margin-top:10px;font-size:13px;color:var(--muted)"></div>
+          </form>
+          <div id="successMessage" class="success-message" style="display:none">
+            <h3>Request received</h3>
+            <p>Thank you. We'll aim to reply within 24 hours with your quote.</p>
+            <p>When a trader attends, please be on site to supervise and confirm the work.</p>
+            <button type="button" id="newRequestBtn" class="btn-primary" style="margin-top:12px">Submit another request</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── REFERRAL ─── -->
+<section class="referral-section" id="referral">
+  <div class="container">
+    <div class="referral-card reveal">
+      <div class="referral-big">10%</div>
+      <div class="referral-text">
+        <div class="section-title" style="font-size:28px;">Refer a friend, save on your next job</div>
+        <p>Know someone who needs a gardener, cleaner or handyman? Pass on Rakecrew and when they book, you'll get 10% off your next service. Easy as that.</p>
+        <a href="#quote" class="btn-primary referral-cta" style="display:inline-flex; margin-top:1.25rem;">Refer Someone Today →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── TESTIMONIALS ─── -->
+<section class="testi-section">
+  <div class="container">
+    <div style="text-align:center;" class="reveal">
+      <div class="section-label">What customers say</div>
+      <div class="section-title" style="max-width:440px; margin:0 auto;">Real gardens. Real people. Real results.</div>
+    </div>
+    <div class="testi-grid">
+      <div class="testi-card reveal" style="transition-delay:0.05s;">
+        <div class="stars">★★★★★</div>
+        <div class="testi-quote">"</div>
+        <div class="testi-text">I hadn't touched my garden in two years. They turned it around in one afternoon — I was honestly shocked. Booked again next month.</div>
+        <div class="testi-author">
+          <div class="testi-avatar">MJ</div>
+          <div>
+            <div class="testi-name">Margaret J.</div>
+            <div class="testi-loc">Manchester · Gardening</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card reveal" style="transition-delay:0.1s;">
+        <div class="stars">★★★★★</div>
+        <div class="testi-quote">"</div>
+        <div class="testi-text">End-of-tenancy clean was done brilliantly. Got my full deposit back. The response was fast, the quote was fair, and they showed up on time.</div>
+        <div class="testi-author">
+          <div class="testi-avatar">TR</div>
+          <div>
+            <div class="testi-name">Tom R.</div>
+            <div class="testi-loc">Bristol · Cleaning</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card reveal" style="transition-delay:0.15s;">
+        <div class="stars">★★★★★</div>
+        <div class="testi-quote">"</div>
+        <div class="testi-text">Used Rakecrew for both gardening and a couple of handyman jobs. Incredibly easy — the quote came back the same day, and the work was exactly what I asked for.</div>
+        <div class="testi-author">
+          <div class="testi-avatar">SK</div>
+          <div>
+            <div class="testi-name">Sarah K.</div>
+            <div class="testi-loc">Leeds · Gardening + Handyman</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── SUGGESTION BOX ─── -->
+<div class="suggestion-section">
+  <div class="suggestion-inner reveal">
+    <h3>Got a suggestion?</h3>
+    <p>We're always working to be better. If you have an idea or some feedback, we'd genuinely love to hear it.</p>
+    <div class="suggestion-row">
+      <input type="text" placeholder="Your suggestion or idea...">
+      <button>Send it →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ─── APPRECIATION ─── -->
+<section class="appreciation">
+  <div class="appr-inner reveal">
+    <span class="appr-icon">🌿</span>
+    <div class="appr-title">To every customer — thank you<br>for <em>trusting us with your space</em></div>
+    <div class="appr-text">
+      We know your home is personal. Letting someone into your garden, your property, your space takes trust — and we don't take that lightly.<br><br>
+      Every booking matters to us, not just as a job but as a chance to make your everyday a little better. Whether your garden surprises you for the first time, or your home finally feels right again — that's why Rakecrew exists.
+    </div>
+    <div class="appr-sig">— The <span>Rakecrew</span> team</div>
+  </div>
+</section>
+
+<!-- ─── FOOTER ─── -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div class="footer-logo">
+        <div style="width:32px; height:32px; background:var(--bright); border-radius:7px; display:flex; align-items:center; justify-content:center;overflow:hidden">
+          <img src="web_logo.png" alt="" width="28" height="28" style="object-fit:contain" />
+        </div>
+        Rakecrew
+      </div>
+      <div class="footer-tagline">"Let your garden surprise you"</div>
+      <div class="footer-desc">Connecting homeowners across the UK with trusted local gardeners, cleaners and handymen. Fast quotes. Real results.</div>
+      <div class="social-links">
+        <a href="#" class="social-btn" title="Instagram">
+          <svg viewBox="0 0 24 24" width="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+        </a>
+        <a href="#" class="social-btn" title="Facebook">
+          <svg viewBox="0 0 24 24" width="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+        </a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Services</h4>
+      <ul>
+        <li><a href="#services">Gardening</a></li>
+        <li><a href="#services">Cleaning</a></li>
+        <li><a href="#services">Handyman</a></li>
+        <li><a href="#quote">Get a quote</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Company</h4>
+      <ul>
+        <li><a href="#how">How it works</a></li>
+        <li><a href="#">About Rakecrew</a></li>
+        <li><a href="#">For traders</a></li>
+        <li><a href="#contact">Contact us</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Info</h4>
+      <ul>
+        <li><a href="#">Referral programme</a></li>
+        <li><a href="#">Seasonal offers</a></li>
+        <li><a href="#">Privacy policy</a></li>
+        <li><a href="#">Terms of use</a></li>
+      </ul>
+    </div>
+  </div>
+  <div id="contact" class="footer-contact">
+    <a href="https://wa.me/447310287294" target="_blank" rel="noopener noreferrer"><img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" alt="" />07310 287294 (WhatsApp)</a>
+    <a href="mailto:sales@rakecrew.com"><img src="https://upload.wikimedia.org/wikipedia/commons/4/4e/Mail_%28iOS%29.svg" alt="" style="background:#fff" />sales@rakecrew.com</a>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-copy">© <span id="year"></span> Rakecrew. All rights reserved. UK-wide.</div>
+    <div class="footer-love">Made with <span>care</span> for every garden, home & customer.</div>
+  </div>
+</footer>
+
+<script>
+  // Popup
+  function closePopup() {
+    document.getElementById('popup').style.opacity = '0';
+    document.getElementById('popup').style.pointerEvents = 'none';
+    setTimeout(() => document.getElementById('popup').style.display = 'none', 300);
+    document.getElementById('popup').style.transition = 'opacity 0.3s';
+  }
+
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(el => {
+      if (el.isIntersecting) { el.target.classList.add('visible'); }
+    });
+  }, { threshold: 0.12 });
+  reveals.forEach(r => observer.observe(r));
+
+  // Sticky CTA
+  const heroCta = document.querySelector('.hero-cta-bar');
+  const stickyCta = document.getElementById('stickyCta');
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > window.innerHeight * 0.7) {
+      stickyCta.classList.add('show');
+    } else {
+      stickyCta.classList.remove('show');
+      stickyCta.style.display = '';
+    }
+  });
+  // Suggestion box
+  document.querySelector('.suggestion-row button').addEventListener('click', function() {
+    const input = document.querySelector('.suggestion-row input');
+    if (input.value.trim()) {
+      this.textContent = 'Thank you! ✓';
+      this.style.background = 'var(--green)';
+      input.value = '';
+      input.disabled = true;
+      this.disabled = true;
+    }
+  });
+    // Utils
+    const qs = (s, el=document) => el.querySelector(s);
+    const qsa = (s, el=document) => [...el.querySelectorAll(s)];
+
+    // Year (footer)
+    document.addEventListener('DOMContentLoaded', () => {
+      const y = qs('#year');
+      if (y) y.textContent = new Date().getFullYear();
+    });
+
+    // UK postcode validation (flexible, case-insensitive)
+    // Source: Simplified pattern covering standard formats incl. with/without space
+    // Fix UK postcode regex to accept all valid UK formats (more robust)
+    // Use a more permissive regex for UK postcodes
+    const UK_PC_RE = /^([A-Z]{1,2}\d{1,2}[A-Z]?\s?\d[A-Z]{2})$/i;
+
+    // Leaflet map init
+    // Set base location to center of the United Kingdom, with initial draggable marker
+    const map = L.map('map', { zoomControl: true }).setView([54.5, -3.5], 5.7); // UK center, zoomed out
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    const markerLayer = L.layerGroup().addTo(map);
+
+    let serviceMarkers = [];
+
+    const sampleServices = [
+      { name: 'Local gardening team', lat: 53.48, lng: -2.24, cat: 'gardening' },
+      { name: 'Cleaning crew', lat: 53.41, lng: -2.98, cat: 'cleaning' },
+      { name: 'Handyman services', lat: 53.38, lng: -2.91, cat: 'handyman' },
+    ];
+    
+         // Create initial draggable marker at UK center
+     let lastPin = L.marker([54.5, -3.5], { draggable: true }).addTo(markerLayer);
+     lastPin.bindPopup('<strong>Drag me to your location</strong><br>I\'ll auto-detect your postcode');
+     // Only show popup initially, not when postcode field is shown
+    
+    // Set up drag event for initial marker
+    lastPin.on('dragend', async function(e) {
+      const pos = lastPin.getLatLng();
+      // Reverse geocode for address when pin is dragged
+      try {
+        const url = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${pos.lat}&lon=${pos.lng}&zoom=18&addressdetails=1`;
+        const res = await fetch(url, {
+          headers: {
+            'Accept': 'application/json',
+            'User-Agent': 'rakecrew/1.0 (admin@rakecrew.com)'
+          }
+        });
+        const data = await res.json();
+        if(data && data.display_name){
+          // Update location info if it's visible
+          if (latVal && lngVal) {
+            latVal.textContent = pos.lat.toFixed(6);
+            lngVal.textContent = pos.lng.toFixed(6);
+          }
+          if (fullAddress) {
+            const formattedAddress = formatAddress(data.display_name);
+            fullAddress.innerHTML = formattedAddress;
+          }
+          // Extract postcode if present
+          const maybePostcode = data.address && (data.address.postcode || data.address.postcode?.toUpperCase());
+          if (maybePostcode && pinPostcodeInput) {
+            pinPostcodeInput.value = maybePostcode.toUpperCase();
+          }
+          // Show location info if postcode field is visible
+          if (locationInfo && postcodeField && postcodeField.style.display === 'block') {
+            locationInfo.style.display = 'block';
+          }
+        }
+      } catch (error) {
+        console.log('Could not reverse geocode dragged location');
+      }
+    });
+
+    // Show spinner
+    function showSpinner(show=true){
+      const sp = qs('#spinner');
+      if (!sp) return;
+      if (show){ sp.classList.add('show'); }
+      else { sp.classList.remove('show'); }
+    }
+
+    // Show/hide no services message
+    function showNoServicesMsg(show=true){
+      const el = qs('#noServicesMsg');
+      if (el) el.style.display = show ? 'block' : 'none';
+    }
+
+    // Render service markers with empty state
+    function renderServiceMarkers(filter='all'){
+      // Clear old
+      serviceMarkers.forEach(m => markerLayer.removeLayer(m));
+      serviceMarkers = [];
+      // Add filtered
+      sampleServices.filter(s => filter==='all' || filter==='multiple' || s.cat===filter)
+        .forEach(s => {
+          const m = L.marker([s.lat, s.lng]).bindPopup(`<strong>${s.name}</strong><br>${s.cat.charAt(0).toUpperCase()+s.cat.slice(1)} service`);
+          m.addTo(markerLayer);
+          serviceMarkers.push(m);
+        });
+    }
+
+    // Geocode with Nominatim (no API key). Respect usage policy by setting a UA & email if self-hosting.
+    async function geocodePostcode(pc){
+      // Use 'postalcode' param for Nominatim
+      const url = `https://nominatim.openstreetmap.org/search?format=json&countrycodes=gb&postalcode=${encodeURIComponent(pc)}`;
+      const res = await fetch(url, {
+        headers: {
+          'Accept': 'application/json',
+          'User-Agent': 'rakecrew/1.0 (admin@rakecrew.com)'
+        }
+      });
+      if(!res.ok) throw new Error('Network error');
+      const data = await res.json();
+      if(!Array.isArray(data) || data.length===0) return null;
+      // Use first result
+      const best = data[0];
+      return { lat: parseFloat(best.lat), lng: parseFloat(best.lon), display: best.display_name };
+    }
+
+    // Postcode form handling
+    const form = qs('#postcodeForm');
+    const input = qs('#postcode');
+    const serviceSelect = qs('#service');
+    const err = qs('#pcError');
+    const descField = qs('#descField');
+    const photoQField = qs('#photoQField');
+    const photosField = qs('#photosField');
+    const postcodeField = qs('#postcodeField');
+    const photoYes = qs('#photoYes');
+    const photoNo = qs('#photoNo');
+    const continueBtn = qs('#continueBtn');
+    const descInput = qs('#description');
+    const descError = qs('#descError');
+    const descNextBtn = qs('#descNextBtn');
+    const photoInput = qs('#photos');
+    const photoPreview = qs('#photoPreview');
+    const latVal = qs('#latVal');
+    const lngVal = qs('#lngVal');
+    const fullAddress = qs('#fullAddress');
+    const locationInfo = qs('#locationInfo');
+    const confirmAddressBtn = qs('#confirmAddressBtn');
+    const photoError = qs('#photoError');
+    const photoLimitError = qs('#photoLimitError');
+    const pinPostcodeInput = qs('#pinPostcode');
+    const nextToDetails = qs('#nextToDetails');
+    const backToMap = qs('#backToMap');
+    const backToService = qs('#backToService');
+    const detailsCard = qs('#detailsCard');
+    const stepBadge1 = qs('#stepBadge1');
+    const stepBadge2 = qs('#stepBadge2');
+    const stepLabel = qs('#stepLabel');
+    const detailsForm = qs('#detailsForm');
+    const firstNameInput = qs('#userFirstName');
+    const lastNameInput = qs('#userLastName');
+    const hiddenFullName = qs('#hiddenFullName');
+    const seasonalReminders = qs('#seasonalReminders');
+    const phoneInput = qs('#userPhone');
+    const emailInput = qs('#userEmail');
+    const firstNameErr = qs('#firstNameErr');
+    const lastNameErr = qs('#lastNameErr');
+    const phoneErr = qs('#phoneErr');
+    const submitMsg = qs('#submitMsg');
+    let lastAddress = '';
+
+    // Auto-format postcode input (adds space if missing)
+    input.addEventListener('blur', () => {
+      let val = input.value.trim().toUpperCase();
+      if(val.length > 5 && !val.includes(' ')){
+        val = val.slice(0,-3) + ' ' + val.slice(-3);
+        input.value = val;
+      }
+    });
+
+    // Reset error when typing
+    input.addEventListener('input', () => {
+      err.style.display = 'none';
+      err.textContent = 'Please enter a valid UK postcode.';
+    });
+    // Show description box when service selected
+    serviceSelect.addEventListener('change', () => {
+      if (serviceSelect.value) {
+        descField.style.display = 'block';
+        descInput.value = '';
+        descError.style.display = 'none';
+        descNextBtn.style.display = 'none';
+        photoQField.style.display = 'none';
+        photosField.style.display = 'none';
+        postcodeField.style.display = 'none';
+        
+        // Reset to Step 1 when new service is selected
+        detailsCard.classList.remove('show');
+        detailsCard.classList.add('hidden');
+        stepBadge2.classList.remove('active');
+        stepBadge1.classList.add('active');
+        stepLabel.textContent = 'Step 1 of 2';
+      } else {
+        descField.style.display = 'none';
+        photoQField.style.display = 'none';
+        photosField.style.display = 'none';
+        postcodeField.style.display = 'none';
+      }
+    });
+
+    // Show "Next" button as soon as the user starts typing
+    descInput.addEventListener('input', () => {
+      if (descInput.value.trim().length > 0) {
+        descError.style.display = 'none';
+        descNextBtn.style.display = 'inline-block';
+      } else {
+        descNextBtn.style.display = 'none';
+        photoQField.style.display = 'none';
+        photosField.style.display = 'none';
+        postcodeField.style.display = 'none';
+        locationInfo.style.display = 'none'; // Hide lat/lng/address if description is too short
+      }
+    });
+
+    // When "Next" is clicked, show photo question
+    descNextBtn.addEventListener('click', () => {
+      descNextBtn.style.display = 'none';
+      photoQField.style.display = 'block';
+      photosField.style.display = 'none';
+      postcodeField.style.display = 'none';
+      locationInfo.style.display = 'none';
+      // Add slide-up animation
+      photoQField.classList.add('slide-up');
+    });
+    
+    // Back button from photo question to description
+    function backToDescription() {
+      photoQField.style.display = 'none';
+      photosField.style.display = 'none';
+      postcodeField.style.display = 'none';
+      locationInfo.style.display = 'none';
+      descNextBtn.style.display = 'inline-block';
+      
+      // Hide Step 2 and reset to Step 1
+      detailsCard.classList.remove('show');
+      detailsCard.classList.add('hidden');
+      stepBadge2.classList.remove('active');
+      stepBadge1.classList.add('active');
+      stepLabel.textContent = 'Step 1 of 2';
+      
+      // Remove animation classes
+      photoQField.classList.remove('slide-up');
+      photosField.classList.remove('slide-up');
+      postcodeField.classList.remove('slide-up');
+    }
+
+    // Show photo upload if Yes, else show postcode field
+    photoYes.addEventListener('click', () => {
+      photosField.style.display = 'block';
+      postcodeField.style.display = 'none';
+      photoQField.style.display = 'none';
+      photoError.style.display = 'none';
+      photoLimitError.style.display = 'none';
+      // Initialize photo preview
+      updatePhotoPreview();
+      // Add slide-up animation
+      photosField.classList.add('slide-up');
+    });
+    photoNo.addEventListener('click', () => {
+      photosField.style.display = 'none';
+      postcodeField.style.display = 'block';
+      photoQField.style.display = 'none';
+      photoError.style.display = 'none';
+      
+      // Hide back button since no photos were selected
+      const backToPhotosBtn = qs('#backToPhotos');
+      if (backToPhotosBtn) {
+        backToPhotosBtn.style.display = 'none';
+      }
+      
+      // Add slide-up animation
+      postcodeField.classList.add('slide-up');
+    });
+    
+    // Back button from photos field to photo question
+    qs('#backToPhotoQ').addEventListener('click', () => {
+      photosField.style.display = 'none';
+      photoQField.style.display = 'block';
+      postcodeField.style.display = 'none';
+      photoError.style.display = 'none';
+      
+      // Reset step label
+      stepLabel.textContent = 'Step 1 of 2';
+    });
+    
+         // Back button from postcode field to photo question
+     qs('#backToPhotoQ2').addEventListener('click', () => {
+       postcodeField.style.display = 'none';
+       photoQField.style.display = 'block';
+       photosField.style.display = 'none';
+       locationInfo.style.display = 'none';
+       
+       // Reset postcode form and location info
+       input.value = '';
+       pinPostcodeInput.value = '';
+       latVal.textContent = '';
+       lngVal.textContent = '';
+       fullAddress.innerHTML = '';
+       lastAddress = '';
+       
+       // Reset pin to UK center
+       if (lastPin) {
+         lastPin.setLatLng([54.5, -3.5]);
+         map.setView([54.5, -3.5], 5.7);
+         lastPin.bindPopup('<strong>Drag me to your location</strong><br>I\'ll auto-detect your postcode');
+       }
+       
+       // Reset step label
+       stepLabel.textContent = 'Step 1 of 2';
+     });
+     
+     // Back button from postcode field to photo upload (when photos are available)
+     qs('#backToPhotos').addEventListener('click', () => {
+       postcodeField.style.display = 'none';
+       photosField.style.display = 'none';
+       photoQField.style.display = 'block';
+       locationInfo.style.display = 'none';
+       
+       // Reset all location-related data
+       input.value = '';
+       pinPostcodeInput.value = '';
+       latVal.textContent = '';
+       lngVal.textContent = '';
+       fullAddress.innerHTML = '';
+       lastAddress = '';
+       
+       // Reset pin to UK center
+       if (lastPin) {
+         lastPin.setLatLng([54.5, -3.5]);
+         map.setView([54.5, -3.5], 5.7);
+         lastPin.bindPopup('<strong>Drag me to your location</strong><br>I\'ll auto-detect your postcode');
+       }
+       
+       // Reset step label
+       stepLabel.textContent = 'Step 1 of 2';
+     });
+    
+    // Back button from photo question to description
+    qs('#backToDesc').addEventListener('click', backToDescription);
+
+    // Prevent proceeding if no files attached when Yes is selected
+    continueBtn.addEventListener('click', () => {
+      if (photoFieldIsRequired() && selectedPhotos.length === 0) {
+        photoError.style.display = 'block';
+        return;
+      }
+      // Keep photo preview visible but move to postcode section
+      photosField.style.display = 'block';
+      postcodeField.style.display = 'block';
+      photoError.style.display = 'none';
+      photoLimitError.style.display = 'none';
+      
+      // Show/hide back button based on whether photos are available
+      const backToPhotosBtn = qs('#backToPhotos');
+      if (backToPhotosBtn) {
+        backToPhotosBtn.style.display = selectedPhotos.length > 0 ? 'inline-block' : 'none';
+      }
+      
+      // Update step label to show we're still in Step 1
+      stepLabel.textContent = 'Step 1 of 2';
+    });
+
+    // Helper to check if photo field is required (Yes selected)
+    function photoFieldIsRequired() {
+      return photosField.style.display === 'block' && photoQField.style.display === 'none';
+    }
+
+    // Photo upload handling with preview and 3-photo limit
+    let selectedPhotos = [];
+    const MAX_PHOTOS = 3;
+    
+    function updatePhotoPreview() {
+      const previewContainer = qs('#photoPreview');
+      previewContainer.innerHTML = '';
+      
+      // Add existing photos
+      selectedPhotos.forEach((photo, index) => {
+        const previewItem = document.createElement('div');
+        previewItem.className = 'photo-preview-item';
+        previewItem.innerHTML = `
+          <img src="${photo.url}" alt="Preview ${index + 1}" />
+          <div class="photo-remove-btn" onclick="removePhoto(${index})">×</div>
+        `;
+        previewContainer.appendChild(previewItem);
+      });
+      
+      // Add upload area if under limit
+      if (selectedPhotos.length < MAX_PHOTOS) {
+        const uploadArea = document.createElement('div');
+        uploadArea.className = 'photo-upload-area';
+        uploadArea.innerHTML = '+';
+        uploadArea.onclick = () => photoInput.click();
+        previewContainer.appendChild(uploadArea);
+      }
+      
+      // Update photo count
+      const countText = selectedPhotos.length > 0 ? `${selectedPhotos.length}/${MAX_PHOTOS} photos` : '';
+      const existingCount = qs('.photo-count');
+      if (existingCount) {
+        existingCount.textContent = countText;
+      } else if (countText) {
+        const countDiv = document.createElement('div');
+        countDiv.className = 'photo-count';
+        countDiv.textContent = countText;
+        previewContainer.parentNode.appendChild(countDiv);
+      }
+    }
+    
+    window.removePhoto = function(index) {
+      selectedPhotos.splice(index, 1);
+      updatePhotoPreview();
+      updatePhotoInput();
+      
+      // Update back button visibility if we're in postcode section
+      const backToPhotosBtn = qs('#backToPhotos');
+      if (backToPhotosBtn && postcodeField.style.display === 'block') {
+        backToPhotosBtn.style.display = selectedPhotos.length > 0 ? 'inline-block' : 'none';
+      }
+    };
+    
+    function updatePhotoInput() {
+      // Create a new FileList-like object for the form
+      const dt = new DataTransfer();
+      selectedPhotos.forEach(photo => {
+        dt.items.add(photo.file);
+      });
+      photoInput.files = dt.files;
+    }
+    
+    photoInput.addEventListener('change', (e) => {
+      const files = Array.from(e.target.files);
+      const newPhotos = [];
+      
+      files.forEach(file => {
+        if (file.type.startsWith('image/')) {
+          if (selectedPhotos.length + newPhotos.length < MAX_PHOTOS) {
+            const url = URL.createObjectURL(file);
+            newPhotos.push({ file, url });
+          }
+        }
+      });
+      
+      if (newPhotos.length > 0) {
+        selectedPhotos = [...selectedPhotos, ...newPhotos];
+        updatePhotoPreview();
+        updatePhotoInput();
+        photoError.style.display = 'none';
+        photoLimitError.style.display = 'none';
+      } else if (files.length > 0) {
+        photoLimitError.style.display = 'block';
+      }
+    });
+    
+    // Real-time phone number validation
+    phoneInput.addEventListener('input', () => {
+      phoneErr.style.display = 'none';
+      if (phoneInput.value.trim()) {
+        const digits = phoneInput.value.replace(/\D/g, '');
+        if (digits.length > 0 && !digits.startsWith('07')) {
+          phoneErr.textContent = 'UK mobile numbers start with 07';
+          phoneErr.style.display = 'block';
+        } else if (digits.length > 10) {
+          phoneErr.textContent = 'Phone number should be 10 digits';
+          phoneErr.style.display = 'block';
+        }
+      }
+    });
+    
+    // Real-time email validation
+    emailInput.addEventListener('input', () => {
+      qs('#emailErr').style.display = 'none';
+    });
+
+    // Show Leaflet map only after postcode is entered and valid
+    const mapDiv = qs('#map');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const raw = input.value.trim().toUpperCase();
+      if(!UK_PC_RE.test(raw)){
+        err.style.display = 'block';
+        qs('#postcode').classList.add('shake');
+        setTimeout(()=>qs('#postcode').classList.remove('shake'), 320);
+        return;
+      }
+      err.style.display = 'none';
+      input.disabled = true;
+      showSpinner(true);
+      try{
+        const result = await geocodePostcode(raw);
+        if(!result){
+          err.textContent = 'We couldn\'t find that postcode. Try again?';
+          err.style.display = 'block';
+          input.disabled = false;
+          showSpinner(false);
+          return;
+        }
+        // Move existing pin to new location or create new one if needed
+        if (lastPin) {
+          lastPin.setLatLng([result.lat, result.lng]);
+        } else {
+          lastPin = L.marker([result.lat, result.lng], { draggable: true }).addTo(markerLayer);
+        }
+                 // Pin bounce and pulse when placed
+         const el = lastPin._icon; if (el){ el.classList.add('bounce','pulse'); setTimeout(()=>el.classList.remove('pulse'), 900); }
+         // Update popup with postcode location and make it draggable
+         lastPin.bindPopup(`<strong>${raw}</strong><br>${result.display}<br><small>Drag to adjust location</small>`).openPopup();
+        // Center and zoom the map on the found location for a clean view
+        map.setView([result.lat, result.lng], 14, { animate: true, duration: 0.6 });
+        latVal.textContent = result.lat.toFixed(6);
+        lngVal.textContent = result.lng.toFixed(6);
+        fullAddress.textContent = result.display;
+        lastAddress = result.display;
+        locationInfo.style.display = 'block';
+        // Set live postcode box from the original input
+        pinPostcodeInput.value = raw;
+         
+         // Format and display the address nicely
+         const formattedAddress = formatAddress(result.display);
+         fullAddress.innerHTML = formattedAddress;
+         
+         // Location confirmed - user can now click Next to proceed to Step 2
+         // Step 2 will be shown when Next button is clicked
+
+        // Update lat/lng and address when pin is dragged
+        lastPin.on('dragend', async function(e) {
+          const pos = lastPin.getLatLng();
+          const el2 = lastPin._icon; if (el2){ el2.classList.add('pulse'); setTimeout(()=>el2.classList.remove('pulse'), 900); }
+          latVal.textContent = pos.lat.toFixed(6);
+          lngVal.textContent = pos.lng.toFixed(6);
+          // Reverse geocode for address
+          try {
+            const url = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${pos.lat}&lon=${pos.lng}&zoom=18&addressdetails=1`;
+            const res = await fetch(url, {
+              headers: {
+                'Accept': 'application/json',
+                'User-Agent': 'rakecrew/1.0 (admin@rakecrew.com)'
+              }
+            });
+            const data = await res.json();
+            if(data && data.display_name){
+               const formattedAddress = formatAddress(data.display_name);
+               fullAddress.innerHTML = formattedAddress;
+              lastAddress = data.display_name;
+              // Extract postcode if present
+              const maybePostcode = data.address && (data.address.postcode || data.address.postcode?.toUpperCase());
+              if (maybePostcode) {
+                pinPostcodeInput.value = maybePostcode.toUpperCase();
+              }
+            } else {
+               fullAddress.innerHTML = '<div class="address-error">Address not found</div>';
+              lastAddress = '';
+            }
+          } catch {
+            fullAddress.textContent = 'Address not found';
+            lastAddress = '';
+          }
+        });
+
+        // Do NOT call renderServiceMarkers here to avoid adding extra markers
+        // If you want to show service markers, do it only after user confirms address
+      }catch(ex){
+        console.error(ex);
+        err.textContent = 'Something went wrong locating that postcode.';
+        err.style.display = 'block';
+      }finally{
+        input.disabled = false;
+        showSpinner(false);
+      }
+    });
+
+    // Confirm address button handlers (both buttons)
+    function getConfirmationPayload(){
+      return {
+        postcode: (pinPostcodeInput.value || input.value || '').trim().toUpperCase(),
+        latitude: latVal.textContent,
+        longitude: lngVal.textContent,
+        address: lastAddress
+      };
+    }
+
+         // Step navigation helpers
+     function goToDetails(){
+       stepBadge1.classList.remove('active');
+       stepBadge2.classList.add('active');
+       stepLabel.textContent = 'Step 2 of 2';
+       // Hide map-side controls and show details card
+       detailsCard.classList.remove('hidden');
+       requestAnimationFrame(() => detailsCard.classList.add('show'));
+       if (backToService) backToService.style.display = 'inline-block';
+       
+       // Scroll to Step 2 with a slight delay to ensure it's visible
+       setTimeout(() => {
+         const y = detailsCard.getBoundingClientRect().top + window.pageYOffset - 80;
+         window.scrollTo({ top: y, behavior: 'smooth' });
+       }, 150);
+     }
+         function backToMapStep(){
+      stepBadge2.classList.remove('active');
+      stepBadge1.classList.add('active');
+      stepLabel.textContent = 'Step 1 of 2';
+      detailsCard.classList.remove('show');
+      detailsCard.classList.add('hidden');
+      
+      // Smoothly scroll back to the postcode section without resetting state
+      const postcodeField = qs('#postcodeField');
+      if (postcodeField) {
+        const y = postcodeField.getBoundingClientRect().top + window.pageYOffset - 100;
+        window.scrollTo({ top: y, behavior: 'smooth' });
+      } else {
+        const checkSection = qs('#check');
+        if (checkSection) {
+          const y2 = checkSection.getBoundingClientRect().top + window.pageYOffset - 20;
+          window.scrollTo({ top: y2, behavior: 'smooth' });
+        }
+      }
+    }
+
+                   // Next button to proceed to Step 2 after location is confirmed
+      qs('#nextToDetails').addEventListener('click', (e) => {
+       e.preventDefault();
+       // Require a placed pin and a postcode value before proceeding
+       const payload = getConfirmationPayload();
+       if (!payload.postcode || !payload.latitude || !payload.longitude) {
+         err.textContent = 'Please place the pin and find a valid postcode first.';
+         err.style.display = 'block';
+         return;
+       }
+       err.style.display = 'none';
+       
+       // Use central helper to show Step 2 and scroll correctly
+       goToDetails();
+      });
+    
+    backToMap.addEventListener('click', (e) => { e.preventDefault(); backToMapStep(); });
+    if (backToService) backToService.addEventListener('click', (e) => { e.preventDefault(); backToMapStep(); });
+
+    // Fix: Ensure Leaflet map is initialized only once and is visible when needed
+    let mapInitialized = false;
+    function showLeafletMap(lat, lng, zoom) {
+      // ukMapDiv.style.display = 'none';
+      // mapDiv.style.display = 'block';
+      if (!mapInitialized) {
+        map.invalidateSize(); // Ensure proper sizing
+        mapInitialized = true;
+      }
+      map.setView([lat, lng], zoom);
+    }
+
+    // On page load, show UK map, hide Leaflet map
+    window.addEventListener('DOMContentLoaded', () => {
+      // Intro pop
+      const intro = qs('#intro');
+      if (intro) requestAnimationFrame(() => intro.classList.add('show'));
+      // Map sizing
+      setTimeout(() => {
+        map.invalidateSize();
+        // Ensure initial marker is properly set up
+        if (lastPin) {
+          lastPin.setLatLng([54.5, -3.5]);
+          map.setView([54.5, -3.5], 5.7);
+        }
+      }, 300); // Ensure Leaflet map is ready if shown later
+      
+      // Ensure smooth scrolling is enabled
+      document.documentElement.style.scrollBehavior = 'smooth';
+    });
+    
+    // Handle map resize on window resize
+    window.addEventListener('resize', () => {
+      setTimeout(() => {
+        if (map) {
+          map.invalidateSize();
+        }
+      }, 100);
+    });
+
+    // Allow manual editing of pin postcode input: on Enter, move the pin
+    pinPostcodeInput.addEventListener('keydown', async (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        const typed = pinPostcodeInput.value.trim().toUpperCase();
+        if (!UK_PC_RE.test(typed)) {
+          err.textContent = 'Please enter a valid UK postcode.';
+          err.style.display = 'block';
+          return;
+        }
+        showSpinner(true);
+        try {
+          const res = await geocodePostcode(typed);
+          if (!res) {
+            err.textContent = 'We could not locate that postcode.';
+            err.style.display = 'block';
+            return;
+          }
+          err.style.display = 'none';
+                     // Move existing pin to new location
+           lastPin.setLatLng([res.lat, res.lng]);
+           map.setView([res.lat, res.lng], 14, { animate: true, duration: 0.6 });
+           latVal.textContent = res.lat.toFixed(6);
+           lngVal.textContent = res.lng.toFixed(6);
+           lastAddress = res.display;
+           fullAddress.textContent = res.display;
+           locationInfo.style.display = 'block';
+           // Update popup with new location
+           lastPin.bindPopup(`<strong>${typed}</strong><br>${res.display}<br><small>Drag to adjust location</small>`).openPopup();
+        } finally {
+          showSpinner(false);
+        }
+      }
+    });
+
+         // UK phone number validation (10 digits, mobile format)
+     function validateUKPhone(phone) {
+       // Remove all non-digit characters
+       const digits = phone.replace(/\D/g, '');
+       // Check if it's exactly 10 digits and starts with 07 (mobile)
+       return digits.length === 10 && digits.startsWith('07');
+     }
+     
+     // Format address for better display
+     function formatAddress(address) {
+       if (!address) return 'Address not available';
+       
+       // Split address into parts and format nicely
+       const parts = address.split(',').map(part => part.trim());
+       
+       // Create formatted HTML with proper spacing and emphasis
+       let formatted = '';
+       
+       // First part (usually street/house number) gets emphasis
+       if (parts[0]) {
+         formatted += `<div class="address-main">${parts[0]}</div>`;
+       }
+       
+       // Middle parts (city, county, etc.)
+       const middleParts = parts.slice(1, -1);
+       if (middleParts.length > 0) {
+         formatted += `<div class="address-secondary">${middleParts.join(', ')}</div>`;
+       }
+       
+       // Last part (country) gets special styling
+       if (parts[parts.length - 1]) {
+         formatted += `<div class="address-country">${parts[parts.length - 1]}</div>`;
+       }
+       
+       return formatted;
+     }
+    
+    // Email validation
+    function validateEmail(email) {
+      if (!email.trim()) return true; // Email is optional
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      return emailRegex.test(email.trim());
+    }
+    
+    // Hidden iframe to receive FormSubmit response (prevents redirect)
+    const fsIframe = document.createElement('iframe');
+    fsIframe.name = 'fsFrame';
+    fsIframe.id = 'fsFrame';
+    fsIframe.style.display = 'none';
+    document.body.appendChild(fsIframe);
+
+    // Submit details to FormSubmit without redirect and show inline thank-you
+    detailsForm.addEventListener('submit', (e) => {
+      // Reset all error messages
+      firstNameErr.style.display = 'none';
+      lastNameErr.style.display = 'none';
+      phoneErr.style.display = 'none';
+      qs('#emailErr').style.display = 'none';
+      
+      let hasErrors = false;
+      
+      if (!firstNameInput.value.trim()) {
+        firstNameErr.style.display = 'block';
+        hasErrors = true;
+      }
+      if (!lastNameInput.value.trim()) {
+        lastNameErr.style.display = 'block';
+        hasErrors = true;
+      }
+      
+      // Validate phone number
+      if (!phoneInput.value.trim()) {
+        phoneErr.style.display = 'block';
+        hasErrors = true;
+      } else if (!validateUKPhone(phoneInput.value.trim())) {
+        phoneErr.textContent = 'Please enter a valid UK mobile number (10 digits starting with 07).';
+        phoneErr.style.display = 'block';
+        hasErrors = true;
+      }
+      
+      // Validate email (optional but must be valid if provided)
+      if (emailInput.value.trim() && !validateEmail(emailInput.value.trim())) {
+        qs('#emailErr').style.display = 'block';
+        hasErrors = true;
+      }
+      
+      if (hasErrors) {
+        e.preventDefault();
+        return;
+      }
+
+      hiddenFullName.value = `${firstNameInput.value.trim()} ${lastNameInput.value.trim()}`.trim();
+
+      // Populate hidden fields with form data
+      qs('#hiddenService').value = serviceSelect.value || '';
+      qs('#hiddenDescription').value = descInput.value || '';
+      qs('#hiddenPostcode').value = (pinPostcodeInput.value || input.value || '').trim().toUpperCase();
+      qs('#hiddenLatitude').value = latVal.textContent || '';
+      qs('#hiddenLongitude').value = lngVal.textContent || '';
+      qs('#hiddenAddress').value = lastAddress || '';
+      
+      // Light UX: disable submit button and show status
+      const submitBtn = qs('#submitDetails');
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Submitting…';
+      }
+      submitMsg.textContent = 'Sending…';
+
+      // Populate hidden fields with form data (already handled above),
+      // and ensure the photo input is linked to this form via form attribute.
+
+      // Listen for iframe load to show inline success message
+      fsIframe.addEventListener('load', () => {
+        // Hide the form and show success message
+        detailsForm.style.display = 'none';
+        const successEl = qs('#successMessage');
+        if (successEl) {
+          successEl.style.display = 'block';
+          // Only scroll if the success box is not already mostly visible
+          const rect = successEl.getBoundingClientRect();
+          const fullyInView = rect.top >= 80 && rect.bottom <= (window.innerHeight - 40);
+          if (!fullyInView) {
+            window.scrollTo({ top: successEl.offsetTop - 50, behavior: 'smooth' });
+          }
+        }
+        submitMsg.textContent = '';
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Send quote request';
+        }
+      }, { once: true });
+    });
+
+    // New: Allow user to start a fresh request after successful submission
+    document.addEventListener('click', (e) => {
+      const target = e.target.closest('#newRequestBtn');
+      if (!target) return;
+      // Reset Stepper to Step 1
+      stepBadge2.classList.remove('active');
+      stepBadge1.classList.add('active');
+      stepLabel.textContent = 'Step 1 of 2';
+
+      // Reset forms and fields
+      detailsForm.reset();
+      form.reset();
+
+      // Clear dynamic state
+      serviceSelect.value = '';
+      descInput.value = '';
+      pinPostcodeInput.value = '';
+      input.value = '';
+      latVal.textContent = '';
+      lngVal.textContent = '';
+      fullAddress.innerHTML = '';
+      lastAddress = '';
+      selectedPhotos = [];
+      updatePhotoPreview();
+      updatePhotoInput();
+
+      // Hide/show the right sections
+      descField.style.display = 'none';
+      photoQField.style.display = 'none';
+      photosField.style.display = 'none';
+      postcodeField.style.display = 'none';
+      locationInfo.style.display = 'none';
+
+      // Show Step 1 card and hide Step 2 card and success
+      detailsCard.classList.remove('show');
+      detailsCard.classList.add('hidden');
+      detailsForm.style.display = '';
+      const successEl = qs('#successMessage');
+      if (successEl) successEl.style.display = 'none';
+
+      // Reset pin and map
+      if (lastPin) {
+        lastPin.setLatLng([54.5, -3.5]);
+      }
+      map.setView([54.5, -3.5], 5.7);
+      clearAllMarkers();
+
+      // Smooth scroll back to the selection at the top of Step 1
+      const startEl = qs('#check');
+      if (startEl) {
+        const y = startEl.getBoundingClientRect().top + window.pageYOffset - 20;
+        window.scrollTo({ top: y, behavior: 'smooth' });
+      }
+    });
+
+    // Define clearAllMarkers to safely remove service markers only (prevents runtime errors)
+    function clearAllMarkers(){
+      try {
+        // Remove only service markers, keep the main pin
+        serviceMarkers.forEach(m => markerLayer.removeLayer(m));
+      } catch (_) {}
+      serviceMarkers = [];
+      // Don't clear lastPin as it's the main user pin
+    }
+
+  const cats = ['gardening','cleaning','handyman'];
+  document.querySelectorAll('.services-grid .service-card').forEach((card, i) => {
+    const cat = cats[i];
+    if (!cat) return;
+    card.style.cursor = 'pointer';
+    card.addEventListener('click', () => {
+      if (typeof serviceSelect !== 'undefined' && serviceSelect) {
+        serviceSelect.value = cat;
+        serviceSelect.dispatchEvent(new Event('change'));
+      }
+      const anchor = qs('#check');
+      if (anchor) {
+        const y = anchor.getBoundingClientRect().top + window.pageYOffset - 80;
+        window.scrollTo({ top: y, behavior: 'smooth' });
+      }
+    });
+  });
+
+  const contactBtn = qs('#contactUsBtn');
+  if (contactBtn) {
+    contactBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      const contactSection = qs('#contact');
+      if (contactSection) {
+        window.scrollTo({ top: contactSection.offsetTop - 80, behavior: 'smooth' });
+      }
+    });
+  }
+</script>
+
+</body>
+</html>
