@@ -41,11 +41,13 @@ export default function HomePage() {
           }}
         />
         <div className="relative mx-auto flex min-h-[88vh] max-w-6xl flex-col justify-center px-5 py-20 md:px-8 md:py-28">
-          <p className="animate-fade-up font-display text-[clamp(3.5rem,12vw,8.5rem)] font-extrabold leading-[0.9] tracking-[-0.04em] text-ink">
+          <p className="font-display text-[clamp(4rem,14vw,9rem)] font-extrabold leading-[0.88] tracking-[-0.045em] text-[#050805]">
             Rakecrew
           </p>
-          <h1 className="animate-fade-up animate-delay-1 mt-8 max-w-2xl text-[1.75rem] font-bold leading-[1.15] tracking-tight text-ink md:text-[2.75rem]">
-            Professional Cleaning, Made Simple.
+          <h1 className="mt-8 max-w-2xl text-[1.85rem] font-extrabold leading-[1.12] tracking-tight text-[#050805] md:text-[3rem]">
+            Professional Cleaning,
+            <br />
+            Made Simple.
           </h1>
           <p className="animate-fade-up animate-delay-2 mt-5 max-w-lg text-[17px] leading-relaxed text-muted md:text-[19px]">
             Book trusted cleaning professionals for your home or business in just a
